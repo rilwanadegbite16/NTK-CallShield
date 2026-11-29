@@ -61,9 +61,9 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
       {/* Interactive Floating Caller ID Popup Preview */}
       {testLabState.showLiveOverlayBanner && activeDecision && (
-        <div className="space-y-2.5">
-          <p className="text-xs font-bold tracking-wide text-[var(--shield-verified)] uppercase">
-            LIVE CALLER ID POPUP PREVIEW
+        <div className="mx-auto max-w-md space-y-2.5">
+          <p className="text-center text-xs font-bold tracking-wider text-[var(--shield-gold)] uppercase">
+            Live Caller ID Overlay Preview
           </p>
           <NtkFloatingCallerIdPreviewCard
             callerName={activeDecision.displayName}
@@ -76,22 +76,33 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             verificationStatus={activeDecision.verificationStatus}
             style={settings.overlayStyle}
             onDismiss={openPostCallSummary}
+            onDecline={openPostCallSummary}
+            onAnswer={openPostCallSummary}
+            onBlockAndReport={() => {
+              reportNumberWithUndo(
+                activeDecision.normalizedNumber,
+                activeDecision.displayName,
+                activeDecision.riskScore >= 50 ? ThreatCategory.ROBOCALL : ThreatCategory.TELEMARKETER,
+                true
+              );
+              openPostCallSummary();
+            }}
           />
           <button
             type="button"
             onClick={openPostCallSummary}
-            className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface)] text-sm font-semibold text-[var(--shield-ink)] hover:border-[var(--shield-verified)] whitespace-nowrap"
+            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-[var(--shield-border)] bg-[var(--shield-surface)] text-sm font-semibold text-[var(--shield-ink)] hover:border-[var(--shield-gold)] whitespace-nowrap"
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-4 w-4 text-[var(--shield-gold)]" />
             <span>End Call &amp; View Summary</span>
           </button>
         </div>
       )}
 
       {/* Simulation Result Card */}
-      <PremiumCard className="border-[var(--shield-verified)]/45 p-4 space-y-3">
+      <PremiumCard className="border-[var(--shield-gold-border)] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-[var(--shield-ink)]">Simulation Result</h2>
+          <h2 className="font-display text-base font-bold text-[var(--shield-ink)]">Simulation Result</h2>
           {telemetry && (
             <StatusPillBadge
               text={
@@ -124,7 +135,7 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               <button
                 type="button"
                 onClick={openPostCallSummary}
-                className="h-11 w-full rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface-low)] text-sm font-semibold text-[var(--shield-ink)] hover:border-[var(--shield-verified)] whitespace-nowrap"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface-low)] text-sm font-semibold text-[var(--shield-ink)] hover:border-[var(--shield-gold)] whitespace-nowrap"
               >
                 View Post-Call Summary
               </button>
@@ -137,7 +148,7 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--shield-ink)]">
-                  <Terminal className="h-4 w-4 text-[var(--shield-info)]" />
+                  <Terminal className="h-4 w-4 text-[var(--shield-gold)]" />
                   <span>Technical Telemetry Details</span>
                 </span>
                 {techDetailsExpanded ? (
@@ -157,7 +168,7 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       </PremiumCard>
 
       <div>
-        <h2 className="text-lg font-bold text-[var(--shield-ink)]">Tap a Scenario to Test</h2>
+        <h2 className="font-display text-lg font-bold text-[var(--shield-ink)]">Tap a Scenario to Test</h2>
         <p className="text-xs text-[var(--shield-muted)]">
           Results are saved automatically to Calls, Home Summary, and Missions.
         </p>
@@ -171,15 +182,15 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             scenario.id.includes('spoof') ||
             scenario.id.includes('phish');
           return (
-            <PremiumCard key={scenario.id} className="p-3.5">
+            <PremiumCard key={scenario.id} className="p-4">
               <div className="flex items-center gap-3">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
                   style={{
                     backgroundColor: isRisk
                       ? 'var(--shield-danger-bg)'
-                      : 'var(--shield-verified-bg)',
-                    color: isRisk ? 'var(--shield-danger)' : 'var(--shield-verified)',
+                      : 'var(--shield-gold-bg)',
+                    color: isRisk ? 'var(--shield-danger)' : 'var(--shield-gold)',
                   }}
                 >
                   {isRisk ? (
@@ -194,7 +205,7 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   <p className="text-xs leading-relaxed text-[var(--shield-muted)]">
                     {scenario.plainDescription}
                   </p>
-                  <p className="font-mono-tabular text-[11px] font-semibold text-[var(--shield-verified)]">
+                  <p className="font-mono-tabular text-[11px] font-semibold text-[var(--shield-gold)]">
                     {PhoneNumberNormalizer.formatForDisplay(scenario.phoneNumber)} · SIM{' '}
                     {scenario.simSlot}
                   </p>
@@ -204,7 +215,7 @@ export const TestLabScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   type="button"
                   disabled={testLabState.isRunning}
                   onClick={() => runSimulationScenario(scenario)}
-                  className="inline-flex h-10 items-center gap-1 rounded-xl bg-[#0D9488] px-3.5 text-xs font-semibold text-white hover:bg-[#0F766E] disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="btn-champagne inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-bold disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   <Play className="h-3.5 w-3.5" />
                   <span>Test</span>

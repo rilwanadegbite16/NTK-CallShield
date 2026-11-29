@@ -525,15 +525,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   }}
                   className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors ${
                     selected
-                      ? 'bg-[var(--shield-verified-bg)]/70 text-[var(--shield-ink)]'
+                      ? 'bg-[var(--shield-gold-bg)] text-[var(--shield-ink)]'
                       : 'hover:bg-[var(--shield-surface-low)]'
                   }`}
                 >
                   <div
                     className={`flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl ${
                       selected
-                        ? 'bg-[#0B7A69] text-white'
-                        : 'bg-[var(--shield-surface-low)] text-[var(--shield-verified)]'
+                        ? 'btn-champagne'
+                        : 'bg-[var(--shield-surface-low)] text-[var(--shield-gold)]'
                     }`}
                   >
                     {item.icon}

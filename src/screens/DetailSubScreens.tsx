@@ -69,7 +69,7 @@ export const OfflineDbManagerScreen: React.FC<{ onBack: () => void }> = ({ onBac
             type="checkbox"
             checked={settings.autoUpdateWifiOnly}
             onChange={(e) => setAutoUpdateWifiOnly(e.target.checked)}
-            className="h-4.5 w-4.5 accent-[#0D9488]"
+            className="h-4.5 w-4.5 accent-[#C9A227]"
           />
         </div>
       </PremiumCard>
@@ -120,7 +120,7 @@ export const OfflineDbManagerScreen: React.FC<{ onBack: () => void }> = ({ onBac
               <button
                 type="button"
                 onClick={() => applyRegionalDeltaUpdate(region.regionId)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap shrink-0"
+                className="btn-champagne inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-bold whitespace-nowrap shrink-0"
               >
                 <CloudDownload className="h-4 w-4" />
                 <span>{region.isDownloaded ? 'Update' : 'Download'}</span>
@@ -279,7 +279,7 @@ export const PrivacyCenterScreen: React.FC<{ onBack: () => void }> = ({ onBack }
         <button
           type="button"
           onClick={() => submitUnlistingRequest(unlistInput)}
-          className="h-11 w-full rounded-xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+          className="btn-champagne min-h-[46px] w-full rounded-full text-sm font-bold whitespace-nowrap"
         >
           {settings.unlistedSubmitted ? 'Update Unlist Request' : 'Unlist My Number'}
         </button>
@@ -443,7 +443,7 @@ export const OverlayCustomizerScreen: React.FC<{ onBack: () => void }> = ({ onBa
           step={0.02}
           value={settings.overlayVerticalPosition}
           onChange={(e) => updateOverlayConfig(undefined, Number(e.target.value))}
-          className="w-full accent-[#0D9488]"
+          className="w-full accent-[#C9A227]"
         />
       </PremiumCard>
     </div>
@@ -483,7 +483,7 @@ export const MissionsAndBadgesScreen: React.FC<{ onBack: () => void }> = ({ onBa
             <div
               className={`flex h-8.5 w-8.5 items-center justify-center rounded-full ${
                 badge.unlocked
-                  ? 'bg-[#0D9488] text-white'
+                  ? 'btn-champagne'
                   : 'bg-[var(--shield-surface-low)] text-[var(--shield-muted)]'
               }`}
             >
@@ -519,8 +519,11 @@ export const MissionsAndBadgesScreen: React.FC<{ onBack: () => void }> = ({ onBa
               <p className="text-xs text-[var(--shield-muted)]">{mission.description}</p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--shield-surface-high)]">
                 <div
-                  className="h-full rounded-full bg-[#0D9488] transition-all"
-                  style={{ width: `${pct}%` }}
+                  className="h-full rounded-full transition-all"
+                  style={{
+                    width: `${pct}%`,
+                    background: 'linear-gradient(90deg, #C9A227 0%, #E5C76B 100%)',
+                  }}
                 />
               </div>
               <p className="font-mono-tabular text-xs text-[var(--shield-muted)]">
@@ -555,7 +558,7 @@ export const DuplicateMergerScreen: React.FC<{ onBack: () => void }> = ({ onBack
           <button
             type="button"
             onClick={mergeAllDuplicates}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+            className="btn-champagne flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap"
           >
             <GitMerge className="h-4.5 w-4.5" />
             <span>Merge All {groupEntries.length} Duplicate Groups</span>
@@ -626,11 +629,11 @@ export const MyCallerCardScreen: React.FC<{ onBack: () => void }> = ({ onBack })
       <SubHeader title="My NTK Caller Card" onBack={onBack} />
 
       <div
-        className="rounded-3xl border-2 border-[#0D9488] p-5 space-y-4 shadow-lg"
-        style={{ background: 'linear-gradient(180deg, #0F172A 0%, #132D3B 100%)' }}
+        className="rounded-3xl border border-[#E5C76B]/55 p-5 space-y-4 shadow-xl"
+        style={{ background: 'linear-gradient(155deg, #25272E 0%, #17191E 58%, #101113 100%)' }}
       >
         <div className="flex items-center gap-3.5">
-          <div className="flex h-15 w-15 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0D9488] text-xl font-bold text-white">
+          <div className="btn-champagne flex h-15 w-15 shrink-0 items-center justify-center overflow-hidden rounded-full text-xl font-bold">
             {avatarUri ? (
               <img src={avatarUri} alt="Caller avatar" className="h-full w-full object-cover" />
             ) : (
@@ -640,16 +643,16 @@ export const MyCallerCardScreen: React.FC<{ onBack: () => void }> = ({ onBack })
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <p className="truncate text-xl font-bold text-white">{name || 'Your Name'}</p>
-              {verifiedBadge && <BadgeCheck className="h-5 w-5 shrink-0 text-[#2DD4BF]" />}
+              {verifiedBadge && <BadgeCheck className="h-5 w-5 shrink-0 text-[#10B981]" />}
             </div>
-            <p className="truncate text-xs text-slate-300">{role}</p>
-            <p className="font-mono-tabular text-xs font-medium text-[#2DD4BF]">{phone}</p>
+            <p className="truncate text-xs text-[#A19E95]">{role}</p>
+            <p className="font-mono-tabular text-xs font-medium text-[#E5C76B]">{phone}</p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#2DD4BF]/30 bg-[#162238]/60 p-3 space-y-0.5">
-          <p className="text-[10px] font-bold tracking-wider text-[#2DD4BF] uppercase">
-            STATUS NOTE SHOWN AFTER CALLS
+        <div className="rounded-2xl border border-[#E5C76B]/25 bg-[#121418]/75 p-3 space-y-0.5">
+          <p className="text-[10px] font-bold tracking-wider text-[#E5C76B] uppercase">
+            Status Note Shown After Calls
           </p>
           <p className="text-xs text-white">{note || 'No note added'}</p>
         </div>
@@ -716,7 +719,7 @@ export const MyCallerCardScreen: React.FC<{ onBack: () => void }> = ({ onBack })
             type="checkbox"
             checked={verifiedBadge}
             onChange={(e) => setVerifiedBadge(e.target.checked)}
-            className="h-4.5 w-4.5 accent-[#0D9488]"
+            className="h-4.5 w-4.5 accent-[#C9A227]"
           />
         </label>
 
@@ -733,7 +736,7 @@ export const MyCallerCardScreen: React.FC<{ onBack: () => void }> = ({ onBack })
                 verifiedBadge,
               })
             }
-            className="h-12 w-full rounded-2xl bg-[#0B7A69] text-sm font-semibold text-white hover:bg-[#095F52] whitespace-nowrap"
+            className="btn-champagne min-h-[48px] w-full rounded-full text-sm font-bold whitespace-nowrap"
           >
             Save My Caller Card
           </button>

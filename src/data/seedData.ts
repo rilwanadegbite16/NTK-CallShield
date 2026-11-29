@@ -48,7 +48,7 @@ export function createInitialUserSettings(): UserSettings {
     repeatedCallerBypassEnabled: true,
     repeatedCallerWindowMinutes: 5,
     defaultBlockAction: BlockAction.BLOCK_SILENTLY,
-    themeMode: ThemeMode.SYSTEM,
+    themeMode: ThemeMode.DARK,
     useDynamicColor: false,
     overlayStyle: OverlayStyle.RICH_CARD,
     overlayVerticalPosition: 0.22,
@@ -639,7 +639,7 @@ export const SIMULATION_SCENARIOS: SimulationScenario[] = [
   {
     id: 'sim_verified_bank',
     title: '1. Verified Bank Call',
-    plainDescription: "Carrier Verified ✓ · Shows a calm Trust Teal popup so you know it's safe.",
+    plainDescription: "Carrier Verified ✓ · Shows a calm Brushed Gold & Teal card so you know it's safe.",
     phoneNumber: '+18009359935',
     verificationStatus: CarrierVerificationStatus.VERIFIED,
     simSlot: 1,

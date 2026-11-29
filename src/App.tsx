@@ -3,10 +3,10 @@ import {
   BarChart3,
   Contact,
   FlaskConical,
-  Home,
   Phone,
   Search,
   Settings,
+  Shield,
   X,
 } from 'lucide-react';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
@@ -44,10 +44,19 @@ type SubRoute =
   | 'overlay_customizer'
   | 'missions';
 
-const NAV_ITEMS: Array<{ id: MainTab; label: string; mobileLabel?: string; icon: React.ReactNode }> = [
-  { id: 'home', label: 'Home', icon: <Home className="h-5 w-5" /> },
+const DESKTOP_NAV_ITEMS: Array<{ id: MainTab; label: string; icon: React.ReactNode }> = [
+  { id: 'home', label: 'Shield Home', icon: <Shield className="h-5 w-5" /> },
   { id: 'calls', label: 'Calls', icon: <Phone className="h-5 w-5" /> },
-  { id: 'intel', label: 'Threat Intel', mobileLabel: 'Intel', icon: <BarChart3 className="h-5 w-5" /> },
+  { id: 'intel', label: 'Threat Intel', icon: <BarChart3 className="h-5 w-5" /> },
+  { id: 'check', label: 'Check', icon: <Search className="h-5 w-5" /> },
+  { id: 'contacts', label: 'Contacts', icon: <Contact className="h-5 w-5" /> },
+  { id: 'settings', label: 'Settings', icon: <Settings className="h-5 w-5" /> },
+];
+
+// 5 crystal-clear mobile bottom navigation tabs matching the consumer mobile layout
+const MOBILE_NAV_ITEMS: Array<{ id: MainTab; label: string; icon: React.ReactNode }> = [
+  { id: 'home', label: 'Shield', icon: <Shield className="h-5 w-5" /> },
+  { id: 'calls', label: 'Calls', icon: <Phone className="h-5 w-5" /> },
   { id: 'check', label: 'Check', icon: <Search className="h-5 w-5" /> },
   { id: 'contacts', label: 'Contacts', icon: <Contact className="h-5 w-5" /> },
   { id: 'settings', label: 'Settings', icon: <Settings className="h-5 w-5" /> },
@@ -309,7 +318,7 @@ const CallShieldShell: React.FC = () => {
       {/* Desktop Left Navigation Rail */}
       <aside className="hidden md:flex md:w-68 md:shrink-0 md:flex-col md:border-r md:border-[var(--shield-border)] md:bg-[var(--shield-surface)]/95 md:backdrop-blur-md md:p-4">
         <div className="mb-6 flex items-center gap-2.5 px-2 pt-1">
-          <NtkCallShieldLogo size={38} showBadge />
+          <NtkCallShieldLogo size={40} showBadge />
           <div className="min-w-0">
             <p className="font-display truncate text-base font-bold text-[var(--shield-ink)]">
               NTK CallShield
@@ -323,10 +332,10 @@ const CallShieldShell: React.FC = () => {
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-          className="mb-4 flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface-low)] px-3 py-2 text-xs font-semibold text-[var(--shield-muted)] transition-colors hover:border-[var(--shield-verified)] hover:text-[var(--shield-ink)]"
+          className="mb-4 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface-low)] px-3 py-2 text-xs font-semibold text-[var(--shield-muted)] transition-colors hover:border-[var(--shield-gold-border)] hover:text-[var(--shield-ink)]"
         >
           <span className="inline-flex items-center gap-2">
-            <Search className="h-3.5 w-3.5 text-[var(--shield-verified)]" />
+            <Search className="h-3.5 w-3.5 text-[var(--shield-gold)]" />
             <span>Quick Jump</span>
           </span>
           <kbd className="rounded-md border border-[var(--shield-border)] bg-[var(--shield-surface)] px-1.5 py-0.5 font-mono-tabular text-[10px]">
@@ -335,17 +344,17 @@ const CallShieldShell: React.FC = () => {
         </button>
 
         <nav className="flex-1 space-y-1.5">
-          {NAV_ITEMS.map((item) => {
+          {DESKTOP_NAV_ITEMS.map((item) => {
             const selected = subRoute === null && activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => navigateTab(item.id)}
-                className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                className={`flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                   selected
-                    ? 'bg-[var(--shield-verified-bg)] text-[var(--shield-verified)]'
-                    : 'text-[var(--shield-muted)] hover:bg-[var(--shield-surface-low)] hover:text-[var(--shield-ink)]'
+                    ? 'border border-[var(--shield-gold-border)] bg-[var(--shield-gold-bg)] text-[var(--shield-gold)]'
+                    : 'border border-transparent text-[var(--shield-muted)] hover:bg-[var(--shield-surface-low)] hover:text-[var(--shield-ink)]'
                 }`}
               >
                 {item.icon}
@@ -356,25 +365,25 @@ const CallShieldShell: React.FC = () => {
         </nav>
 
         <div className="mt-4 space-y-2.5">
-          <div className="rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface-low)] px-3 py-2.5">
+          <div className="rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface-low)] px-3.5 py-2.5">
             <p className="text-[11px] font-semibold text-[var(--shield-verified)]">
               {settings.masterProtectionEnabled ? 'Shield Active' : 'Shield Paused'}
             </p>
             <p className="mt-0.5 text-[11px] text-[var(--shield-muted)]">
-              {settings.zeroTelemetryMode ? 'Zero-Telemetry On-Device' : 'Cloud Assist Enabled'}
+              {settings.zeroTelemetryMode ? 'Works Offline — Local DB' : 'Cloud Assist Enabled'}
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => setSubRoute('test_lab')}
-            className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-all whitespace-nowrap ${
               subRoute === 'test_lab'
-                ? 'border-[var(--shield-verified)] bg-[var(--shield-verified-bg)] text-[var(--shield-verified)]'
-                : 'border-[var(--shield-border)] bg-[var(--shield-surface-low)] text-[var(--shield-ink)] hover:border-[var(--shield-verified)]'
+                ? 'btn-champagne ring-2 ring-[var(--shield-gold)]/40'
+                : 'btn-champagne'
             }`}
           >
-            <FlaskConical className="h-4 w-4 text-[var(--shield-verified)]" />
+            <FlaskConical className="h-4 w-4" />
             <span>Test My Shield</span>
           </button>
         </div>
@@ -385,31 +394,31 @@ const CallShieldShell: React.FC = () => {
         <div className="mx-auto w-full max-w-6xl">{renderScreen()}</div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile 5-Tab Bottom Navigation Bar */}
       {subRoute === null && (
         <nav
           aria-label="Primary Navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[var(--shield-border)] bg-[var(--shield-surface)]/95 backdrop-blur-md md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--shield-border)] bg-[var(--shield-surface)]/95 backdrop-blur-md md:hidden"
         >
-          {NAV_ITEMS.map((item) => {
+          {MOBILE_NAV_ITEMS.map((item) => {
             const selected = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => navigateTab(item.id)}
-                className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
-                  selected ? 'text-[var(--shield-verified)]' : 'text-[var(--shield-muted)]'
+                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold transition-colors ${
+                  selected ? 'text-[var(--shield-gold)]' : 'text-[var(--shield-muted)]'
                 }`}
               >
-                <span
-                  className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
-                    selected ? 'bg-[var(--shield-verified-bg)]' : ''
-                  }`}
-                >
-                  {item.icon}
-                </span>
-                <span className="whitespace-nowrap">{item.mobileLabel ?? item.label}</span>
+                {selected && (
+                  <span
+                    className="absolute top-0 inset-x-4 h-[2px] rounded-full"
+                    style={{ background: 'linear-gradient(90deg, #C9A227, #E5C76B)' }}
+                  />
+                )}
+                {item.icon}
+                <span className="whitespace-nowrap">{item.label}</span>
               </button>
             );
           })}
@@ -419,7 +428,7 @@ const CallShieldShell: React.FC = () => {
       {/* Global Snackbar with Undo */}
       {snackbarEvent && (
         <div className="fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 md:bottom-6">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#0F172A] px-4 py-3 text-sm text-white shadow-xl">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E5C76B]/30 bg-[#1A1C20] px-4 py-3 text-sm text-[#F5F5F4] shadow-2xl">
             <span className="min-w-0 flex-1 truncate">{snackbarEvent.message}</span>
             <div className="flex items-center gap-2 shrink-0">
               {snackbarEvent.undoLabel && snackbarEvent.onUndo && (
@@ -429,7 +438,7 @@ const CallShieldShell: React.FC = () => {
                     snackbarEvent.onUndo?.();
                     clearSnackbar();
                   }}
-                  className="text-xs font-bold text-[#2DD4BF] hover:underline whitespace-nowrap"
+                  className="text-xs font-bold text-[#E5C76B] hover:underline whitespace-nowrap"
                 >
                   {snackbarEvent.undoLabel}
                 </button>
@@ -438,7 +447,7 @@ const CallShieldShell: React.FC = () => {
                 type="button"
                 onClick={clearSnackbar}
                 aria-label="Dismiss"
-                className="rounded-full p-1 text-slate-400 hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#A19E95] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -446,6 +455,7 @@ const CallShieldShell: React.FC = () => {
           </div>
         </div>
       )}
+
       {/* Global Command Palette (Ctrl/Cmd+K) */}
       <CommandPaletteModal
         open={commandPaletteOpen}

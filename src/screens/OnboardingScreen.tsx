@@ -10,7 +10,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { NtkCallShieldLogo } from '../components/NtkCallShieldLogo';
-import { PremiumCard, StatusPillBadge } from '../components/SafetyUi';
+import { PremiumCard } from '../components/SafetyUi';
 import { PROTECTION_PRESET_INFO, ProtectionPreset, TelecomPermissionStatus } from '../domain/models';
 import { useCallShield } from '../state/CallShieldContext';
 
@@ -18,6 +18,74 @@ interface OnboardingScreenProps {
   canDismiss?: boolean;
   onDismiss?: () => void;
 }
+
+/**
+ * Calm, reassuring vector emblem for Onboarding Step 1:
+ * Gentle cradling hands around a safe teal & champagne-gold checkmark shield.
+ */
+const PrivacyPromiseIllustration: React.FC = () => (
+  <svg
+    width="112"
+    height="92"
+    viewBox="0 0 140 112"
+    fill="none"
+    aria-hidden="true"
+    className="mx-auto shrink-0"
+  >
+    <defs>
+      <linearGradient id="onb_shield_fill" x1="48" y1="16" x2="92" y2="74" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#10B981" />
+        <stop offset="55%" stopColor="#14B8A6" />
+        <stop offset="100%" stopColor="#E5C76B" />
+      </linearGradient>
+      <linearGradient id="onb_gold_ring" x1="36" y1="14" x2="104" y2="82" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#F3DE96" />
+        <stop offset="100%" stopColor="#C9A227" />
+      </linearGradient>
+    </defs>
+
+    {/* Subtle warm protective halo */}
+    <circle cx="70" cy="48" r="36" fill="#E5C76B" fillOpacity="0.09" />
+    <circle cx="70" cy="48" r="28" stroke="url(#onb_gold_ring)" strokeOpacity="0.28" strokeWidth="1.2" />
+
+    {/* Left cradling palm silhouette */}
+    <path
+      d="M28 54 C24 62, 26 78, 38 89 C46 96, 56 99, 64 100 L64 91 C54 89, 46 84, 42 75 C39 69, 39 60, 41 53 C42 49, 36 47, 33 50 Z"
+      fill="#C9A227"
+      fillOpacity="0.22"
+      stroke="url(#onb_gold_ring)"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    {/* Right cradling palm silhouette */}
+    <path
+      d="M112 54 C116 62, 114 78, 102 89 C94 96, 84 99, 76 100 L76 91 C86 89, 94 84, 98 75 C101 69, 101 60, 99 53 C98 49, 104 47, 107 50 Z"
+      fill="#C9A227"
+      fillOpacity="0.22"
+      stroke="url(#onb_gold_ring)"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+
+    {/* Rounded safety shield */}
+    <path
+      d="M70 18 C80 18, 88 20.5, 92 24.5 L92 46 C92 60, 82 70, 70 75 C58 70, 48 60, 48 46 L48 24.5 C52 20.5, 60 18, 70 18 Z"
+      fill="url(#onb_shield_fill)"
+      stroke="url(#onb_gold_ring)"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+
+    {/* Crisp safety checkmark */}
+    <path
+      d="M60.5 46.5 L67 53 L80 39.5"
+      stroke="#101113"
+      strokeWidth="4.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   canDismiss = false,
@@ -93,7 +161,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               type="button"
               onClick={() => setStep((s) => s - 1)}
               aria-label="Back"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--shield-ink)] hover:bg-[var(--shield-surface)]"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--shield-ink)] hover:bg-[var(--shield-surface)]"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
@@ -102,22 +170,25 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               type="button"
               onClick={onDismiss}
               aria-label="Close setup"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--shield-ink)] hover:bg-[var(--shield-surface)]"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--shield-ink)] hover:bg-[var(--shield-surface)]"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           ) : (
-            <div className="h-10 w-10" />
+            <div className="h-11 w-11" />
           )}
           <span className="text-xs font-semibold text-[var(--shield-muted)]">Step {step} of 3</span>
-          <div className="h-10 w-10" />
+          <div className="h-11 w-11" />
         </div>
 
-        {/* Progress bar */}
+        {/* Champagne Gold Progress bar */}
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--shield-border)]">
           <div
-            className="h-full rounded-full bg-[#0B7A69] transition-all duration-300"
-            style={{ width: `${(step / 3) * 100}%` }}
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${(step / 3) * 100}%`,
+              background: 'linear-gradient(90deg, #C9A227 0%, #E5C76B 100%)',
+            }}
           />
         </div>
 
@@ -125,53 +196,64 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         <div className="mt-6 flex flex-1 flex-col">
           {step === 1 && (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <div className="relative flex h-32 w-32 items-center justify-center">
+              {/* Sovereign NTK Crest with soft champagne & teal halo */}
+              <div className="relative flex h-36 w-36 items-center justify-center">
                 <div
-                  className="absolute inset-0 rounded-full"
+                  className="pointer-events-none absolute inset-0 rounded-full animate-gentle-pulse"
                   style={{
-                    background: 'radial-gradient(circle, rgba(45,212,191,0.22) 0%, transparent 70%)',
+                    background:
+                      'radial-gradient(circle, rgba(229,199,107,0.24) 0%, rgba(16,185,129,0.10) 48%, transparent 72%)',
                   }}
                 />
-                <NtkCallShieldLogo size={96} showBadge />
+                <NtkCallShieldLogo size={116} showBadge={false} showSignalWaves />
               </div>
 
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--shield-ink)]">
+              <h1 className="font-display mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-[var(--shield-gold)]">
                 NTK CallShield
               </h1>
-              <p className="mt-1.5 text-base font-semibold text-[var(--shield-verified)]">
+              <p className="mt-1.5 text-base font-medium text-[var(--shield-muted)]">
                 Know before you answer.
               </p>
 
-              <PremiumCard className="mt-6 w-full p-5 text-left">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--shield-verified-bg)] text-[var(--shield-verified)]">
-                    <Lock className="h-4.5 w-4.5" />
+              {/* Privacy Promise Visual & Card */}
+              <PremiumCard
+                variant="glass"
+                className="mt-6 w-full p-5 sm:p-6 text-center space-y-3"
+              >
+                <PrivacyPromiseIllustration />
+
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center justify-center gap-2 text-[var(--shield-ink)]">
+                    <Lock className="h-4 w-4 text-[var(--shield-verified)] shrink-0" />
+                    <h2 className="font-display text-base font-bold">
+                      We never upload your contacts.
+                    </h2>
                   </div>
-                  <h2 className="text-base font-bold text-[var(--shield-ink)]">
-                    We never upload your contacts.
-                  </h2>
+                  <p className="mx-auto max-w-md text-sm leading-relaxed text-[var(--shield-muted)]">
+                    Your family, friends, and personal address book stay strictly on your phone. NTK
+                    CallShield quietly stops scam calls and fake links without ads or tracking.
+                  </p>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--shield-muted)]">
-                  Your family, friends, and personal address book stay strictly on your phone. NTK
-                  CallShield quietly stops scam calls and fake links without ads or tracking.
-                </p>
               </PremiumCard>
 
-              <div className="mt-7 w-full space-y-2.5">
+              <div className="mt-7 w-full space-y-3">
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="h-13 w-full rounded-2xl bg-[#0B7A69] text-base font-semibold text-white hover:bg-[#095F52] transition-colors whitespace-nowrap"
+                  className="btn-champagne min-h-[52px] w-full rounded-full text-base font-bold whitespace-nowrap"
                 >
                   Set Up Protection
                 </button>
                 <button
                   type="button"
                   onClick={exploreDemoFirst}
-                  className="h-11 w-full rounded-2xl text-sm font-semibold text-[var(--shield-verified)] hover:bg-[var(--shield-surface)] whitespace-nowrap"
+                  className="min-h-[48px] w-full rounded-full text-sm font-semibold text-[var(--shield-gold)] hover:bg-[var(--shield-surface)] transition-colors whitespace-nowrap"
                 >
                   Explore Demo First
                 </button>
+                <p className="pt-1 text-xs font-medium text-[var(--shield-muted)]">
+                  100% On-Device &amp; Private · Ad-Free Forever
+                </p>
               </div>
             </div>
           )}
@@ -179,7 +261,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 2 && (
             <div className="flex flex-1 flex-col space-y-4">
               <div>
-                <h1 className="text-2xl font-bold text-[var(--shield-ink)]">
+                <h1 className="font-display text-2xl font-bold text-[var(--shield-ink)]">
                   Turn on Phone Protection
                 </h1>
                 <p className="mt-1 text-sm text-[var(--shield-muted)]">
@@ -192,14 +274,16 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 {permCards.map((item) => (
                   <PremiumCard
                     key={item.key}
-                    className={`p-4 ${item.granted ? 'border-[var(--shield-verified)]' : ''}`}
+                    className={`p-4 ${
+                      item.granted ? 'border-[var(--shield-verified)]/65' : ''
+                    }`}
                   >
                     <div className="flex items-center gap-3">
                       <div
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                           item.granted
                             ? 'bg-[var(--shield-verified-bg)] text-[var(--shield-verified)]'
-                            : 'bg-[var(--shield-surface-low)] text-[var(--shield-verified)]'
+                            : 'bg-[var(--shield-gold-bg)] text-[var(--shield-gold)]'
                         }`}
                       >
                         {item.granted ? <CheckCircle2 className="h-5 w-5" /> : item.icon}
@@ -211,7 +295,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                             item.granted ? 'text-[var(--shield-verified)]' : 'text-[var(--shield-muted)]'
                           }`}
                         >
-                          {item.granted ? 'Ready ✓' : 'Optional'}
+                          {item.granted ? 'Ready ✓' : 'Recommended'}
                         </p>
                       </div>
                     </div>
@@ -222,7 +306,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => grantPermission(item.key)}
-                        className="mt-3 h-11 w-full rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface-low)] text-sm font-semibold text-[var(--shield-ink)] hover:border-[var(--shield-verified)] hover:text-[var(--shield-verified)] whitespace-nowrap"
+                        className="mt-3 min-h-[48px] w-full rounded-xl border border-[var(--shield-gold-border)] bg-[var(--shield-surface-low)] text-sm font-semibold text-[var(--shield-ink)] hover:border-[var(--shield-gold)] hover:text-[var(--shield-gold)] transition-colors whitespace-nowrap"
                       >
                         {item.buttonLabel}
                       </button>
@@ -231,18 +315,18 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 ))}
               </div>
 
-              <div className="pt-2 space-y-2">
+              <div className="pt-2 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="h-13 w-full rounded-2xl bg-[#0B7A69] text-base font-semibold text-white hover:bg-[#095F52] whitespace-nowrap"
+                  className="btn-champagne min-h-[52px] w-full rounded-full text-base font-bold whitespace-nowrap"
                 >
                   Continue
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="h-11 w-full rounded-2xl text-sm font-semibold text-[var(--shield-muted)] hover:text-[var(--shield-ink)] whitespace-nowrap"
+                  className="min-h-[48px] w-full rounded-full text-sm font-semibold text-[var(--shield-muted)] hover:text-[var(--shield-ink)] whitespace-nowrap"
                 >
                   Skip for now
                 </button>
@@ -253,11 +337,11 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 3 && (
             <div className="flex flex-1 flex-col space-y-4">
               <div>
-                <h1 className="text-2xl font-bold text-[var(--shield-ink)]">
+                <h1 className="font-display text-2xl font-bold text-[var(--shield-ink)]">
                   Pick Your Comfort Level
                 </h1>
                 <p className="mt-1 text-sm text-[var(--shield-muted)]">
-                  You can change this anytime with one tap on the Home screen.
+                  You can change this anytime with one tap on the Shield Home screen.
                 </p>
               </div>
 
@@ -271,7 +355,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       onClick={() => setChosenPreset(preset)}
                       className={`p-4 transition-all ${
                         selected
-                          ? 'border-[var(--shield-verified)] bg-[var(--shield-verified-bg)]/45'
+                          ? 'border-[var(--shield-gold)] bg-[var(--shield-gold-bg)]/60'
                           : ''
                       }`}
                     >
@@ -281,14 +365,18 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                             <span className="text-base font-bold text-[var(--shield-ink)]">
                               {info.title}
                             </span>
-                            {info.badge && <StatusPillBadge text={info.badge} tone="verified" />}
+                            {info.badge && (
+                              <span className="text-xs font-semibold text-[var(--shield-gold)]">
+                                · {info.badge}
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs leading-relaxed text-[var(--shield-muted)]">
                             {info.subtitle}
                           </p>
                         </div>
                         {selected && (
-                          <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--shield-verified)]" />
+                          <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--shield-gold)]" />
                         )}
                       </div>
                     </PremiumCard>
@@ -300,7 +388,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => completeOnboarding(chosenPreset)}
-                  className="h-13 w-full rounded-2xl bg-[#0B7A69] text-base font-semibold text-white hover:bg-[#095F52] whitespace-nowrap"
+                  className="btn-champagne min-h-[52px] w-full rounded-full text-base font-bold whitespace-nowrap"
                 >
                   Start Protecting My Phone
                 </button>

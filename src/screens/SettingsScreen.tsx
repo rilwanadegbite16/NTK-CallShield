@@ -56,13 +56,13 @@ const SwitchToggle: React.FC<{
     aria-checked={checked}
     aria-label={ariaLabel}
     onClick={() => onChange(!checked)}
-    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-      checked ? 'bg-[#0D9488]' : 'bg-[var(--shield-surface-high)] border border-[var(--shield-border)]'
+    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+      checked ? 'bg-[#10B981]' : 'bg-[var(--shield-surface-high)] border border-[var(--shield-border)]'
     }`}
   >
     <span
-      className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow transition-transform ${
-        checked ? 'translate-x-5.5' : 'translate-x-0.5'
+      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+        checked ? 'translate-x-6' : 'translate-x-1'
       }`}
     />
   </button>
@@ -132,7 +132,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <div>
             <p className="text-sm font-bold text-[var(--shield-ink)]">Appearance Theme</p>
             <p className="text-xs text-[var(--shield-muted)]">
-              Follows your system theme by default, or pick Light/Dark.
+              Warm Matte Dark by default, or switch to Warm Ivory Light / True Black.
             </p>
           </div>
         </div>
@@ -148,10 +148,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 key={mode}
                 type="button"
                 onClick={() => setThemeMode(mode)}
-                className={`rounded-lg py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[38px] rounded-lg py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   isSelected
-                    ? 'bg-[var(--shield-verified-bg)] text-[var(--shield-verified)]'
-                    : 'text-[var(--shield-muted)]'
+                    ? 'border border-[var(--shield-gold-border)] bg-[var(--shield-gold-bg)] text-[var(--shield-gold)]'
+                    : 'text-[var(--shield-muted)] hover:text-[var(--shield-ink)]'
                 }`}
               >
                 {THEME_MODE_LABELS[mode]}
@@ -458,7 +458,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   step={1}
                   value={settings.repeatedCallerWindowMinutes}
                   onChange={(e) => setRepeatedCallerBypass(true, Number(e.target.value))}
-                  className="w-full accent-[#0D9488]"
+                  className="w-full accent-[#C9A227]"
                 />
               </div>
             )}
@@ -651,7 +651,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 setRuleLabel('');
                 setShowAddRuleSheet(false);
               }}
-              className="h-12 w-full rounded-2xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+              className="btn-champagne min-h-[48px] w-full rounded-full text-sm font-bold whitespace-nowrap"
             >
               Save Rule
             </button>
@@ -695,7 +695,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   setNewPin('');
                   setShowChangePinDialog(false);
                 }}
-                className="h-10 rounded-xl bg-[#0D9488] px-5 text-sm font-semibold text-white disabled:opacity-40 whitespace-nowrap"
+                className="btn-champagne min-h-[42px] rounded-full px-5 text-sm font-bold disabled:opacity-40 whitespace-nowrap"
               >
                 Save PIN
               </button>

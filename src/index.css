@@ -7,30 +7,40 @@
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Warm Ivory Sanctuary (Light Mode) */
-    --shield-canvas: #FAF7F2;
+    /* Sovereign Quiet Luxury — Light Mode (Warm Ivory & Stone) */
+    --shield-canvas: #FAF8F5;
     --shield-surface: #FFFFFF;
-    --shield-surface-low: #F3EFE6;
-    --shield-surface-high: #E7E0D3;
-    --shield-border: #E5DDD0;
-    --shield-ink: #141A24;
-    --shield-muted: #586272;
+    --shield-surface-low: #F4F0E9;
+    --shield-surface-high: #EAE4D9;
+    --shield-border: #E7E3DC;
+    --shield-ink: #18181B;
+    --shield-muted: #6E6A64;
 
-    --shield-verified: #0B7A69;
-    --shield-verified-strong: #095F52;
-    --shield-verified-bg: #E2F5F0;
+    /* Champagne Gold Luxury Highlights */
+    --shield-gold: #9A7410;
+    --shield-gold-bright: #E5C76B;
+    --shield-gold-deep: #C9A227;
+    --shield-gold-bg: #FBF4DF;
+    --shield-gold-border: rgba(201, 162, 39, 0.38);
+    --shield-gold-ink: #18181B;
+
+    /* Universal Semantic Accents (WCAG AA+) */
+    --shield-verified: #0D8F63;
+    --shield-verified-strong: #0A7450;
+    --shield-verified-bg: #E6F7F0;
     --shield-caution: #B45309;
     --shield-caution-bg: #FEF3C7;
-    --shield-danger: #C81E1E;
+    --shield-danger: #DC2626;
+    --shield-danger-solid: #DC2626;
     --shield-danger-bg: #FEE2E2;
     --shield-info: #0369A1;
     --shield-info-bg: #E0F2FE;
 
-    --shield-glass-bg: rgba(255, 255, 255, 0.76);
-    --shield-glass-bg-subtle: rgba(255, 255, 255, 0.54);
-    --shield-glass-border: rgba(229, 221, 208, 0.9);
-    --shield-glass-highlight: rgba(255, 255, 255, 0.92);
-    --shield-glass-shadow: 0 12px 34px -6px rgba(20, 26, 36, 0.075), 0 2px 6px rgba(20, 26, 36, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shield-glass-bg: rgba(255, 255, 255, 0.84);
+    --shield-glass-bg-subtle: rgba(255, 255, 255, 0.62);
+    --shield-glass-border: rgba(231, 227, 220, 0.96);
+    --shield-glass-highlight: rgba(255, 255, 255, 0.95);
+    --shield-glass-shadow: 0 10px 30px -8px rgba(24, 24, 27, 0.06), 0 2px 6px rgba(24, 24, 27, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 
     --cs-bg: var(--shield-canvas);
     --cs-surface: var(--shield-surface);
@@ -50,42 +60,52 @@
   }
 
   .dark {
-    /* Midnight Velvet & Luminous Jade */
-    --shield-canvas: #070B13;
-    --shield-surface: #101827;
-    --shield-surface-low: #0C1320;
-    --shield-surface-high: #1A253A;
-    --shield-border: #202D44;
-    --shield-ink: #F8FAFC;
-    --shield-muted: #9AA6B8;
+    /* Sovereign Graphite & Champagne — Dark Mode (Warm Matte Default) */
+    --shield-canvas: #101113;
+    --shield-surface: #1A1C20;
+    --shield-surface-low: #14161A;
+    --shield-surface-high: #24272E;
+    --shield-border: #2B2E36;
+    --shield-ink: #F5F5F4;
+    --shield-muted: #A19E95;
 
-    --shield-verified: #2DD4BF;
-    --shield-verified-strong: #14B8A6;
-    --shield-verified-bg: #0D383D;
+    /* Brushed Champagne Gold Highlights */
+    --shield-gold: #E5C76B;
+    --shield-gold-bright: #F3DE96;
+    --shield-gold-deep: #C9A227;
+    --shield-gold-bg: rgba(201, 162, 39, 0.14);
+    --shield-gold-border: rgba(229, 199, 107, 0.34);
+    --shield-gold-ink: #18181B;
+
+    /* Softened High-Contrast Semantic Accents */
+    --shield-verified: #10B981;
+    --shield-verified-strong: #059669;
+    --shield-verified-bg: rgba(16, 185, 129, 0.15);
     --shield-caution: #F59E0B;
-    --shield-caution-bg: #3A2708;
+    --shield-caution-bg: rgba(217, 119, 6, 0.17);
     --shield-danger: #F87171;
-    --shield-danger-bg: #3D1318;
+    --shield-danger-solid: #DC2626;
+    --shield-danger-bg: rgba(220, 38, 38, 0.17);
     --shield-info: #38BDF8;
-    --shield-info-bg: #0C2D48;
+    --shield-info-bg: rgba(56, 189, 248, 0.14);
 
-    --shield-glass-bg: rgba(16, 24, 39, 0.72);
-    --shield-glass-bg-subtle: rgba(12, 19, 32, 0.56);
-    --shield-glass-border: rgba(255, 255, 255, 0.11);
-    --shield-glass-highlight: rgba(255, 255, 255, 0.08);
-    --shield-glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --shield-glass-bg: rgba(26, 28, 32, 0.84);
+    --shield-glass-bg-subtle: rgba(20, 22, 26, 0.72);
+    --shield-glass-border: rgba(229, 199, 107, 0.14);
+    --shield-glass-highlight: rgba(255, 255, 255, 0.06);
+    --shield-glass-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   .dark.amoled {
     --shield-canvas: #000000;
-    --shield-surface: #0A0F1A;
-    --shield-surface-low: #05080F;
-    --shield-surface-high: #141E30;
-    --shield-border: #1C2638;
+    --shield-surface: #0D0E10;
+    --shield-surface-low: #07080A;
+    --shield-surface-high: #17191E;
+    --shield-border: #20232A;
 
-    --shield-glass-bg: rgba(10, 15, 26, 0.8);
-    --shield-glass-bg-subtle: rgba(5, 8, 15, 0.65);
-    --shield-glass-border: rgba(255, 255, 255, 0.09);
+    --shield-glass-bg: rgba(13, 14, 16, 0.9);
+    --shield-glass-bg-subtle: rgba(7, 8, 10, 0.8);
+    --shield-glass-border: rgba(229, 199, 107, 0.13);
   }
 
   body {
@@ -93,18 +113,18 @@
     background-color: var(--shield-canvas);
     background-image:
       radial-gradient(
-        ellipse 70% 45% at 88% -8%,
-        color-mix(in srgb, var(--shield-verified) 11%, transparent),
-        transparent 70%
+        ellipse 68% 42% at 86% -6%,
+        color-mix(in srgb, var(--shield-gold-deep) 9%, transparent),
+        transparent 68%
       ),
       radial-gradient(
-        ellipse 60% 42% at 10% 18%,
-        color-mix(in srgb, var(--shield-info) 8%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        ellipse 55% 40% at 60% 95%,
+        ellipse 58% 40% at 12% 16%,
         color-mix(in srgb, var(--shield-verified) 6%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 52% 38% at 55% 96%,
+        color-mix(in srgb, var(--shield-gold-bright) 5%, transparent),
         transparent 72%
       );
     background-attachment: fixed;
@@ -124,6 +144,58 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Brushed Champagne Gold Primary CTA */
+.btn-champagne {
+  background: linear-gradient(135deg, #C9A227 0%, #E5C76B 52%, #D4B03C 100%);
+  color: #18181B;
+  box-shadow: 0 6px 20px -6px rgba(201, 162, 39, 0.42), inset 0 1px 0 rgba(255, 250, 230, 0.55);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-champagne:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px -6px rgba(201, 162, 39, 0.52), inset 0 1px 0 rgba(255, 250, 230, 0.65);
+}
+
+.btn-champagne:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.text-champagne-gradient {
+  background: linear-gradient(135deg, #C9A227 0%, #E5C76B 55%, #F2DF9B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gentlePulseRing {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.02);
+  }
+}
+
+.animate-radar-sweep {
+  animation: radarSweep 9s linear infinite;
+}
+
+.animate-gentle-pulse {
+  animation: gentlePulseRing 4.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

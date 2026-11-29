@@ -511,7 +511,7 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({
         type="button"
         onClick={() => setShowAddContact(true)}
         aria-label="Add Contact"
-        className="fixed bottom-20 right-5 md:bottom-6 md:right-8 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0D9488] text-white shadow-lg hover:bg-[#0F766E] transition-colors"
+        className="btn-champagne fixed bottom-20 right-5 md:bottom-6 md:right-8 z-30 flex h-14 w-14 items-center justify-center rounded-2xl shadow-xl"
       >
         <UserPlus className="h-6 w-6" />
       </button>
@@ -566,7 +566,7 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({
                 type="checkbox"
                 checked={newSafe}
                 onChange={(e) => setNewSafe(e.target.checked)}
-                className="h-4 w-4 accent-[#0D9488]"
+                className="h-4 w-4 accent-[#C9A227]"
               />
             </label>
             <button
@@ -580,7 +580,7 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({
                 setNewSafe(true);
                 setShowAddContact(false);
               }}
-              className="flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] disabled:opacity-40 whitespace-nowrap"
+              className="btn-champagne flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full text-sm font-bold disabled:opacity-40 whitespace-nowrap"
             >
               <Plus className="h-4.5 w-4.5" />
               <span>Save Contact</span>
@@ -648,7 +648,7 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({
                   setRestoreJsonInput('');
                   setShowBackupDialog(false);
                 }}
-                className="h-10 rounded-xl bg-[#0D9488] px-5 text-xs font-semibold text-white disabled:opacity-40 whitespace-nowrap"
+                className="btn-champagne min-h-[42px] rounded-full px-5 text-xs font-bold disabled:opacity-40 whitespace-nowrap"
               >
                 Restore
               </button>

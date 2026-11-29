@@ -163,9 +163,9 @@ export const ThreatIntelligenceScreen: React.FC<ThreatIntelligenceScreenProps> =
                   key={opt.id}
                   type="button"
                   onClick={() => setTimeRange(opt.id)}
-                  className={`min-h-[36px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-[#0B7A69] text-white shadow-xs'
+                      ? 'btn-champagne'
                       : 'text-[var(--shield-muted)] hover:text-[var(--shield-ink)]'
                   }`}
                 >

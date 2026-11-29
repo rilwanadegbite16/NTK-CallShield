@@ -70,9 +70,9 @@ export const CheckScreen: React.FC<CheckScreenProps> = ({
               key={label}
               type="button"
               onClick={() => setSelectedSegment(idx)}
-              className={`rounded-xl py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`min-h-[40px] rounded-xl py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-[var(--shield-verified-bg)] text-[var(--shield-verified)]'
+                  ? 'border border-[var(--shield-gold-border)] bg-[var(--shield-gold-bg)] text-[var(--shield-gold)]'
                   : 'text-[var(--shield-muted)] hover:text-[var(--shield-ink)]'
               }`}
             >
@@ -160,7 +160,7 @@ const ReversePhoneLookupSection: React.FC<{ onOpenCallsForNumber: (num: string) 
           <button
             type="button"
             onClick={() => runReverseLookup()}
-            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0D9488] px-3 text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+            className="btn-champagne flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap"
           >
             <Search className="h-4 w-4" />
             <span>Check Number</span>
@@ -425,7 +425,7 @@ const LinkAndSmsScannerSection: React.FC = () => {
         <button
           type="button"
           onClick={() => runUrlPhishingScan()}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+          className="btn-champagne flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap"
         >
           <Shield className="h-4.5 w-4.5" />
           <span>Check for Scams (On-Device)</span>
@@ -548,7 +548,7 @@ const SmartSmsInboxSection: React.FC = () => {
           <button
             type="button"
             onClick={() => grantPermission('hasSmsPermission')}
-            className="h-11 w-full rounded-xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+            className="btn-champagne min-h-[46px] w-full rounded-full text-sm font-bold whitespace-nowrap"
           >
             Allow SMS Access
           </button>
@@ -592,7 +592,7 @@ const SmartSmsInboxSection: React.FC = () => {
               setPasteBody('');
               setShowPasteComposer(false);
             }}
-            className="h-11 w-full rounded-xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] disabled:opacity-40 whitespace-nowrap"
+            className="btn-champagne min-h-[46px] w-full rounded-full text-sm font-bold disabled:opacity-40 whitespace-nowrap"
           >
             Sort &amp; Check Message
           </button>

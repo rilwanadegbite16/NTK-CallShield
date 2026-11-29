@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import {
+  Ban,
   CheckCircle2,
   HelpCircle,
+  Phone,
+  PhoneOff,
   Search,
   Shield,
   ShieldAlert,
@@ -66,7 +69,7 @@ export const PremiumCard: React.FC<{
   const surfaceClass =
     variant === 'glass' || variant === 'glass-subtle'
       ? 'backdrop-blur-xl'
-      : 'border-[var(--shield-border)] bg-[var(--shield-surface)] shadow-[0_6px_24px_rgba(20,26,36,0.045)] dark:shadow-[0_6px_24px_rgba(0,0,0,0.28)]';
+      : 'border-[var(--shield-border)] bg-[var(--shield-surface)] shadow-[0_6px_22px_rgba(24,24,27,0.04)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.34)]';
 
   return (
     <div
@@ -86,7 +89,7 @@ export const PremiumCard: React.FC<{
       style={surfaceStyles}
       className={`rounded-[24px] border ${surfaceClass} ${
         interactive
-          ? 'cursor-pointer transition-all duration-200 hover:border-[var(--shield-verified)]/55 hover:shadow-[0_14px_34px_rgba(11,122,105,0.11)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--shield-verified)]'
+          ? 'cursor-pointer transition-all duration-200 hover:border-[var(--shield-gold-border)] hover:shadow-[0_14px_34px_rgba(201,162,39,0.12)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--shield-gold)]'
           : ''
       } ${className}`}
     >
@@ -97,7 +100,7 @@ export const PremiumCard: React.FC<{
 
 export const StatusPillBadge: React.FC<{
   text: string;
-  tone?: 'verified' | 'caution' | 'danger' | 'info' | 'neutral';
+  tone?: 'verified' | 'caution' | 'danger' | 'info' | 'neutral' | 'gold';
   className?: string;
 }> = ({ text, tone = 'verified', className = '' }) => {
   const palette: Record<typeof tone, { color: string; bg: string; border: string }> = {
@@ -120,6 +123,11 @@ export const StatusPillBadge: React.FC<{
       color: 'var(--shield-info)',
       bg: 'var(--shield-info-bg)',
       border: 'color-mix(in srgb, var(--shield-info) 28%, transparent)',
+    },
+    gold: {
+      color: 'var(--shield-gold)',
+      bg: 'var(--shield-gold-bg)',
+      border: 'var(--shield-gold-border)',
     },
     neutral: {
       color: 'var(--shield-muted)',
@@ -154,27 +162,26 @@ export const InfoExplainChip: React.FC<{
           setOpen(true);
         }}
         aria-label={`Explain ${title}`}
-        className="inline-flex items-center gap-1 rounded-full border border-[var(--shield-border)] bg-[var(--shield-surface-low)] px-2 py-0.5 text-[11px] font-semibold text-[var(--shield-verified)] hover:border-[var(--shield-verified)] whitespace-nowrap shrink-0"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--shield-border)] bg-[var(--shield-surface-low)] text-[var(--shield-gold)] hover:border-[var(--shield-gold)] transition-colors shrink-0"
       >
         <HelpCircle className="h-3.5 w-3.5" />
-        <span>?</span>
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-[3px]"
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-[var(--shield-border)] bg-[var(--shield-surface)] p-6 shadow-xl"
+            className="w-full max-w-md rounded-3xl border border-[var(--shield-gold-border)] bg-[var(--shield-surface)] p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-start justify-between gap-3">
-              <h3 className="text-lg font-bold text-[var(--shield-ink)]">{title}</h3>
+              <h3 className="font-display text-lg font-bold text-[var(--shield-ink)]">{title}</h3>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full p-1 text-[var(--shield-muted)] hover:bg-[var(--shield-surface-low)]"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--shield-muted)] hover:bg-[var(--shield-surface-low)]"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -184,7 +191,7 @@ export const InfoExplainChip: React.FC<{
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="w-full rounded-xl bg-[#0D9488] py-3 text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+              className="btn-champagne min-h-[48px] w-full rounded-2xl py-3 text-sm font-bold whitespace-nowrap"
             >
               Got it
             </button>
@@ -220,27 +227,26 @@ export const ScanProgressIndicator: React.FC<{ query: string; stage?: number }> 
 
   return (
     <PremiumCard
-      className="border-[var(--shield-verified)]/45 p-5 space-y-4"
+      className="border-[var(--shield-gold-border)] p-5 space-y-4"
       aria-live="polite"
       aria-busy="true"
     >
       <div className="flex items-center gap-4">
-        {/* Animated Pulse Radar Orb */}
         <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
           <span
-            className="absolute inset-0 rounded-full bg-[#0D9488]/25 animate-ping"
+            className="absolute inset-0 rounded-full bg-[#E5C76B]/20 animate-ping"
             style={{ animationDuration: '1.4s' }}
           />
-          <span className="absolute inset-1 rounded-full border border-[#0D9488]/40 bg-[var(--shield-verified-bg)] animate-pulse" />
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#0D9488] text-white shadow-md">
+          <span className="absolute inset-1 rounded-full border border-[var(--shield-gold-border)] bg-[var(--shield-gold-bg)] animate-pulse" />
+          <div className="btn-champagne relative flex h-10 w-10 items-center justify-center rounded-full shadow-md">
             <Search className="h-4.5 w-4.5" />
           </div>
         </div>
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--shield-verified)]">
-              Scan Progress
+            <span className="text-xs font-bold tracking-wider text-[var(--shield-gold)]">
+              Checking Number Safety
             </span>
             <span className="font-mono-tabular text-xs font-semibold text-[var(--shield-muted)]">
               {activeStage.pct}%
@@ -253,15 +259,16 @@ export const ScanProgressIndicator: React.FC<{ query: string; stage?: number }> 
         </div>
       </div>
 
-      {/* Animated Progress Bar */}
       <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--shield-surface-high)]">
         <div
-          className="h-full rounded-full bg-[#0D9488] transition-all duration-300 ease-out animate-pulse"
-          style={{ width: `${activeStage.pct}%` }}
+          className="h-full rounded-full transition-all duration-300 ease-out"
+          style={{
+            width: `${activeStage.pct}%`,
+            background: 'linear-gradient(90deg, #C9A227 0%, #E5C76B 60%, #10B981 100%)',
+          }}
         />
       </div>
 
-      {/* Stage Dots */}
       <div className="grid grid-cols-3 gap-2 pt-0.5 text-[11px] font-medium">
         {['Format & Safe List', 'Threat Index', 'Risk Signals'].map((stepLabel, idx) => {
           const done = idx <= clampedStage;
@@ -269,9 +276,7 @@ export const ScanProgressIndicator: React.FC<{ query: string; stage?: number }> 
             <div key={stepLabel} className="flex items-center gap-1.5 min-w-0">
               <span
                 className={`h-2 w-2 shrink-0 rounded-full ${
-                  done
-                    ? 'bg-[var(--shield-verified)] animate-pulse'
-                    : 'bg-[var(--shield-border)]'
+                  done ? 'bg-[var(--shield-gold)]' : 'bg-[var(--shield-border)]'
                 }`}
               />
               <span
@@ -333,10 +338,7 @@ export const SafetyMeterGauge: React.FC<{
         </g>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-1">
-        <span
-          className="font-mono-tabular text-2xl font-bold leading-none"
-          style={{ color }}
-        >
+        <span className="font-mono-tabular text-2xl font-bold leading-none" style={{ color }}>
           {clamped}
         </span>
         <span className="mt-1 text-[11px] font-medium text-[var(--shield-muted)]">{label}</span>
@@ -376,7 +378,10 @@ export const SevenDaySafetyChart: React.FC<{ metrics: DaySafetyMetric[] }> = ({ 
           {metrics.map((m, idx) => {
             const total = m.blockedCount + m.cautionCount + m.safeCount;
             return (
-              <div key={`${m.dayLabel}-${idx}`} className="flex h-full flex-col items-center justify-end gap-0.5">
+              <div
+                key={`${m.dayLabel}-${idx}`}
+                className="flex h-full flex-col items-center justify-end gap-0.5"
+              >
                 {total === 0 ? (
                   <div className="h-1 w-5 rounded-full bg-[var(--shield-border)]" />
                 ) : (
@@ -412,7 +417,10 @@ export const SevenDaySafetyChart: React.FC<{ metrics: DaySafetyMetric[] }> = ({ 
 
       <div className="mt-1.5 grid grid-cols-7 gap-2 px-1 text-center">
         {metrics.map((m, idx) => (
-          <span key={`lbl-${m.dayLabel}-${idx}`} className="text-[11px] font-medium text-[var(--shield-muted)]">
+          <span
+            key={`lbl-${m.dayLabel}-${idx}`}
+            className="text-[11px] font-medium text-[var(--shield-muted)]"
+          >
             {m.dayLabel}
           </span>
         ))}
@@ -430,6 +438,9 @@ export const NtkFloatingCallerIdPreviewCard: React.FC<{
   verificationStatus: CarrierVerificationStatus;
   style: OverlayStyle;
   onDismiss?: () => void;
+  onDecline?: () => void;
+  onAnswer?: () => void;
+  onBlockAndReport?: () => void;
 }> = ({
   callerName,
   phoneNumber,
@@ -439,6 +450,9 @@ export const NtkFloatingCallerIdPreviewCard: React.FC<{
   verificationStatus,
   style,
   onDismiss,
+  onDecline,
+  onAnswer,
+  onBlockAndReport,
 }) => {
   const tone = getRiskLevel(riskScore);
   const accent = getRiskColorVar(riskScore);
@@ -451,20 +465,29 @@ export const NtkFloatingCallerIdPreviewCard: React.FC<{
   if (style === OverlayStyle.COMPACT_PILL) {
     return (
       <div
-        className="flex items-center gap-2.5 rounded-full border bg-[var(--shield-surface)] px-3.5 py-2.5 shadow-lg"
-        style={{ borderColor: accent }}
+        className="flex items-center gap-2.5 rounded-full border bg-[#1A1C20] px-4 py-2.5 text-[#F5F5F4] shadow-xl"
+        style={{
+          borderColor:
+            tone === 'danger'
+              ? 'rgba(220, 38, 38, 0.72)'
+              : tone === 'caution'
+              ? 'rgba(217, 119, 6, 0.72)'
+              : 'rgba(229, 199, 107, 0.65)',
+        }}
       >
         <StatusIcon className="h-5 w-5 shrink-0" style={{ color: accent }} />
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--shield-ink)]">
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#F5F5F4]">
           {callerName}
         </span>
-        <StatusPillBadge text={verificationInfo.plainLabel} tone={tone} />
+        <span className="text-xs font-semibold whitespace-nowrap shrink-0" style={{ color: accent }}>
+          {verificationInfo.plainLabel}
+        </span>
         {onDismiss && (
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Close"
-            className="rounded-full p-1 text-[var(--shield-muted)] hover:bg-[var(--shield-surface-low)]"
+            aria-label="Close caller preview"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#A19E95] hover:bg-white/10"
           >
             <X className="h-4 w-4" />
           </button>
@@ -473,87 +496,134 @@ export const NtkFloatingCallerIdPreviewCard: React.FC<{
     );
   }
 
+  const cardBorder =
+    tone === 'danger'
+      ? 'rgba(220, 38, 38, 0.75)'
+      : tone === 'caution'
+      ? 'rgba(217, 119, 6, 0.75)'
+      : 'rgba(229, 199, 107, 0.72)';
+
+  const cardBg = isBanner
+    ? tone === 'danger'
+      ? 'linear-gradient(155deg, #4B1418 0%, #261215 60%, #151214 100%)'
+      : tone === 'caution'
+      ? 'linear-gradient(155deg, #422B0D 0%, #241A10 60%, #151412 100%)'
+      : 'linear-gradient(155deg, #12362C 0%, #162220 55%, #121417 100%)'
+    : 'linear-gradient(155deg, #2A2C33 0%, #1B1D22 52%, #131418 100%)';
+
+  const hasCallActions = Boolean(onDecline || onAnswer || onBlockAndReport);
+
   return (
     <div
-      className="flex overflow-hidden rounded-[20px] border shadow-lg"
+      className="relative overflow-hidden rounded-[26px] border p-5 text-[#F5F5F4] shadow-[0_24px_56px_-12px_rgba(0,0,0,0.65)]"
       style={{
-        backgroundColor: isBanner ? accent : 'var(--shield-surface)',
-        borderColor: isBanner ? 'rgba(255,255,255,0.35)' : accent,
+        background: cardBg,
+        borderColor: cardBorder,
       }}
     >
+      {/* Subtle top brushed champagne sheen */}
       <div
-        className="w-1.5 shrink-0"
-        style={{ backgroundColor: isBanner ? 'rgba(255,255,255,0.7)' : accent }}
+        className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full"
+        style={{
+          background:
+            tone === 'danger'
+              ? 'radial-gradient(circle, rgba(220,38,38,0.22) 0%, transparent 70%)'
+              : 'radial-gradient(circle, rgba(229,199,107,0.2) 0%, transparent 70%)',
+        }}
       />
-      <div className="flex-1 p-3.5 space-y-2.5">
-        <div className="flex items-center gap-2.5">
-          <NtkCallShieldLogo size={38} showBadge />
-          <div className="min-w-0 flex-1">
-            <p
-              className="text-[10px] font-bold tracking-[0.08em] uppercase"
-              style={{ color: isBanner ? 'rgba(255,255,255,0.9)' : accent }}
-            >
+
+      <div className="relative z-10 space-y-4">
+        {/* Top bar: verification status + dismiss */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <NtkCallShieldLogo size={28} showBadge={false} showSignalWaves={false} />
+            <span className="text-[11px] font-bold tracking-[0.12em] text-[#E5C76B]">
               NTK CALLSHIELD
-            </p>
-            <p
-              className={`truncate text-base font-bold ${
-                isBanner ? 'text-white' : 'text-[var(--shield-ink)]'
-              }`}
-            >
-              {callerName}
-            </p>
+            </span>
           </div>
           {onDismiss && (
             <button
               type="button"
               onClick={onDismiss}
-              aria-label="Close"
-              className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                isBanner
-                  ? 'bg-white/20 text-white hover:bg-white/30'
-                  : 'bg-[var(--shield-surface-low)] text-[var(--shield-muted)] hover:bg-[var(--shield-surface-high)]'
-              }`}
+              aria-label="Close caller preview"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/8 text-[#D6D3CB] hover:bg-white/15 transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        <div>
-          <p
-            className={`font-mono-tabular text-sm font-medium ${
-              isBanner ? 'text-white' : 'text-[var(--shield-ink)]'
-            }`}
+        {/* Sovereign centered caller identity matching Phone 3 */}
+        <div className="flex flex-col items-center text-center space-y-1.5 pt-1">
+          <div
+            className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.06em]"
+            style={{ color: tone === 'verified' ? '#10B981' : tone === 'caution' ? '#F59E0B' : '#F87171' }}
           >
-            {phoneNumber}
+            <StatusIcon className="h-4 w-4" />
+            <span>{verificationInfo.plainLabel}</span>
+          </div>
+
+          <p className="font-display text-2xl font-bold tracking-tight text-white">
+            {callerName}
           </p>
-          <p
-            className={`text-xs ${
-              isBanner ? 'text-white/85' : 'text-[var(--shield-muted)]'
-            }`}
-          >
-            {carrierAndLine}
-          </p>
+
+          <p className="font-mono-tabular text-sm font-medium text-[#D6D3CB]">{phoneNumber}</p>
+
+          {/* Clean unboxed metadata row */}
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-1 text-xs text-[#A19E95]">
+            <span className="font-medium text-[#E5C76B]">{categoryLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span>{carrierAndLine}</span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 pt-1 text-[11px] font-medium text-[#A19E95]">
+            <CheckCircle2
+              className="h-3.5 w-3.5"
+              style={{ color: tone === 'verified' ? '#10B981' : tone === 'caution' ? '#F59E0B' : '#F87171' }}
+            />
+            <span>
+              {tone === 'verified'
+                ? 'Verified by carrier network'
+                : tone === 'caution'
+                ? 'Unverified or possible spoof — use caution'
+                : 'Flagged high-risk scam number'}
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {isBanner ? (
-            <>
-              <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-0.5 text-xs font-semibold text-white">
-                <CheckCircle2 className="h-3 w-3" />
-                {verificationInfo.plainLabel}
-              </span>
-              <span className="inline-flex items-center rounded-full bg-black/20 px-2.5 py-0.5 text-xs font-semibold text-white">
-                {categoryLabel}
-              </span>
-            </>
-          ) : (
-            <>
-              <StatusPillBadge text={verificationInfo.plainLabel} tone={tone} />
-              <StatusPillBadge text={categoryLabel} tone="neutral" />
-            </>
-          )}
-        </div>
+        {/* Live Call Actions (Decline / Answer / Block & Report) */}
+        {hasCallActions && (
+          <div className="space-y-2.5 pt-2">
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={onDecline ?? onDismiss}
+                className="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#DC2626] px-4 text-sm font-semibold text-white hover:bg-[#B91C1C] transition-colors whitespace-nowrap"
+              >
+                <PhoneOff className="h-4 w-4" />
+                <span>Decline</span>
+              </button>
+              <button
+                type="button"
+                onClick={onAnswer ?? onDismiss}
+                className="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#10B981] px-4 text-sm font-semibold text-[#0B1410] hover:bg-[#059669] hover:text-white transition-colors whitespace-nowrap"
+              >
+                <Phone className="h-4 w-4" />
+                <span>Answer</span>
+              </button>
+            </div>
+            {onBlockAndReport && (
+              <button
+                type="button"
+                onClick={onBlockAndReport}
+                className="btn-champagne flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-bold whitespace-nowrap"
+              >
+                <Ban className="h-4 w-4" />
+                <span>Block &amp; Report</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

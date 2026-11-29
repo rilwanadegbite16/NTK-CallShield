@@ -210,7 +210,7 @@ export const ReportScamModal: React.FC<{
               type="checkbox"
               checked={blockLocally}
               onChange={(e) => setBlockLocally(e.target.checked)}
-              className="h-4 w-4 accent-[#0D9488]"
+              className="h-4 w-4 accent-[#C9A227]"
             />
           </label>
         )}
@@ -221,7 +221,7 @@ export const ReportScamModal: React.FC<{
             onSubmit(name, selectedCategory, blockLocally);
             onDismiss();
           }}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+          className="btn-champagne flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full text-sm font-bold whitespace-nowrap"
         >
           <Flag className="h-4 w-4" />
           <span>Save Feedback &amp; Report</span>
@@ -395,7 +395,7 @@ export const SmartDialpadModal: React.FC<{
               onDialNumber(target);
               onDismiss();
             }}
-            className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] disabled:opacity-40 whitespace-nowrap"
+            className="btn-champagne flex min-h-[48px] items-center justify-center gap-1.5 rounded-full text-sm font-bold disabled:opacity-40 whitespace-nowrap"
           >
             <Phone className="h-4 w-4" />
             <span>Call</span>

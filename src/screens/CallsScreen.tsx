@@ -282,7 +282,7 @@ export const CallsScreen: React.FC<CallsScreenProps> = ({
           <button
             type="button"
             onClick={() => grantPermission('hasCallLogPermission')}
-            className="h-11 w-full rounded-xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+            className="btn-champagne min-h-[46px] w-full rounded-full text-sm font-bold whitespace-nowrap"
           >
             Allow Call Log Access
           </button>
@@ -389,7 +389,7 @@ export const CallsScreen: React.FC<CallsScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDialNumber(selectedCallNumberFilter)}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 text-sm font-semibold text-white whitespace-nowrap"
+                      className="btn-champagne inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap"
                     >
                       <Phone className="h-4 w-4" />
                       <span>Call Now</span>
@@ -414,7 +414,7 @@ export const CallsScreen: React.FC<CallsScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowScreenModal(true)}
-                    className="h-10 rounded-xl bg-[#0D9488] px-4 text-sm font-semibold text-white whitespace-nowrap"
+                    className="btn-champagne min-h-[44px] rounded-full px-4 text-sm font-bold whitespace-nowrap"
                   >
                     Screen a Number
                   </button>
@@ -564,7 +564,7 @@ export const CallsScreen: React.FC<CallsScreenProps> = ({
         type="button"
         onClick={() => setShowDialpad(true)}
         aria-label="Open Smart Dialpad"
-        className="fixed bottom-20 right-5 md:bottom-6 md:right-8 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0D9488] text-white shadow-lg hover:bg-[#0F766E] transition-colors"
+        className="btn-champagne fixed bottom-20 right-5 md:bottom-6 md:right-8 z-30 flex h-14 w-14 items-center justify-center rounded-2xl shadow-xl"
       >
         <Grid className="h-6 w-6" />
       </button>
@@ -637,7 +637,7 @@ export const CallsScreen: React.FC<CallsScreenProps> = ({
                   handleDialNumber(detailTarget.normalizedNumber);
                   setDetailTarget(null);
                 }}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#0D9488] text-sm font-semibold text-white whitespace-nowrap"
+                className="btn-champagne flex min-h-[46px] items-center justify-center gap-1.5 rounded-full text-sm font-bold whitespace-nowrap"
               >
                 <Phone className="h-4 w-4" />
                 <span>Call Back</span>
@@ -803,7 +803,7 @@ export const CallsScreen: React.FC<CallsScreenProps> = ({
                 setManualNumber('');
                 setShowScreenModal(false);
               }}
-              className="h-12 w-full rounded-2xl bg-[#0D9488] text-sm font-semibold text-white hover:bg-[#0F766E] disabled:opacity-40 whitespace-nowrap"
+              className="btn-champagne min-h-[48px] w-full rounded-full text-sm font-bold disabled:opacity-40 whitespace-nowrap"
             >
               Screen &amp; Log Number
             </button>
