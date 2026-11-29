@@ -1,52 +1,37 @@
 # NTK CallShield
 
-**NTK CallShield** is an offline-first Android Caller ID, spam call blocker, and SMS link checker built with Kotlin, Jetpack Compose, and Room. **Know before you answer.**
-
----
-
-## Download & Install on Android
-
-You do **not** need Android Studio, coding knowledge, or a computer to use NTK CallShield. Download the finished app directly onto any phone running **Android 10 or newer**:
-
-- **[Download NTK CallShield v1.0 APK (Android 10+, Release-Signed, 48.30 MB)](https://github.com/appdevmanwill/NTK-CallShield/releases/latest/download/NTK-CallShield-v1.0.apk)**
-- **[View GitHub Releases Page, SHA-256 Checksum & Signing Fingerprint](https://github.com/appdevmanwill/NTK-CallShield/releases/latest)**
-
-### Quick 4-Step Phone Install
-1. Tap the direct APK download link above on your Android phone.
-2. When the download finishes, open the `.apk` file from your browser downloads or your phone's **Files** app.
-3. If Android asks for permission to install unknown apps, tap **Settings**, turn on **Allow from this source**, and tap **Back**.
-4. Tap **Install**, then open **NTK CallShield**.
-
-> **Note on Google Play Protect:** This APK is built in Release mode (`debuggable=false`) and signed with a private 2048-bit RSA key (`APK Signature Scheme v2`). If Google Play Protect shows a one-time **Scan app** prompt the first time you sideload a newly published key outside Google Play, allow the scan to confirm the package is clean.
-
-### First-Time Phone Setup
-1. Set **NTK CallShield** as your default **Caller ID & Spam** app when prompted so incoming calls screen in real time.
-2. Allow **Contacts**, **Call Log**, and **SMS** access when prompted to see your real phonebook, call history, and inbox scans.
-3. Optional: turn on **Display over other apps** to view the floating Caller ID banner during calls.
+**NTK CallShield** is an offline-first Caller ID, spam call blocker, reverse phone lookup, and SMS phishing scanner built with React, TypeScript, Vite, and Tailwind CSS. **Know before you answer.**
 
 ---
 
 ## Key Features
 
-- **On-Device Call Screening (`CallScreeningService`):** Screens incoming numbers locally using Bloom-filter lookup, normalized E.164 matching, repeated-caller bypass, and privacy audit logs.
-- **Live Phone Sync (`ContentResolver`):** Syncs your phone Contacts, Call Log, and SMS Inbox locally on your device without uploading personal records.
-- **Click-Number-to-Calls Navigation:** Tap any phone number across Contacts, Reverse Lookup, Call rows, or Safe and Block lists to jump straight to filtered call history for that number.
-- **Link & SMS Scam Scanner:** Flags suspicious phishing URLs, bank impersonation numbers, and SMS pumping patterns directly on your device.
-- **Adaptive Material 3 Theming:** Follows your phone's Light or Dark mode automatically by default, with optional Light, Dark, True Black (AMOLED), and Android 12+ Material You wallpaper colors in Settings.
-- **Zero-Idle Power Architecture:** Designed for zero idle GPU frame draws, zero persistent background services, and zero unnecessary WakeLocks or alarms.
+- **Local Call Screening Engine:** Screens phone numbers locally using E.164 normalization, Bloom-filter fast indexing, safe/block list precedence, repeated-caller bypass, hidden/VoIP blocking, and custom prefix/area-code rules.
+- **Reverse Lookup, Link Scanner & Smart SMS Inbox:** Inspect unknown phone numbers with simulated carrier intelligence, analyze suspicious URLs and message text for phishing indicators, and auto-categorize SMS messages with one-click OTP code extraction.
+- **Contacts, Duplicate Merger & Caller Card:** Manage on-device contacts in list or visual grid mode, merge duplicate numbers, export/restore JSON backups, and customize your personal Caller Card.
+- **Test Lab & Floating Caller ID Preview:** Simulate realistic scam, bank, delivery, hidden, and repeat-caller scenarios with `<500ms` latency metrics, customizable floating Caller ID styles, and post-call summary modals.
+- **Privacy & Security Controls:** Toggle Private Offline Mode, manage regional delta update packs, inspect the on-device privacy audit log, and lock the app with a 4-digit PIN.
+- **Browser Simulation of OS Telecom Permissions:** Android-specific OS permissions (Call Screening Role, Overlay, Contacts, Call Log, SMS, Notifications) are modeled interactively in the browser and persisted in `localStorage`.
 
 ---
 
-## Build from Source (For Developers)
+## Development & Verification
 
-Run unit and Compose Robolectric tests:
+Install dependencies:
 
 ```bash
-./gradlew :app:testDebugUnitTest
+npm install
 ```
 
-Build the debug APK:
+Start the development server on `http://localhost:3000`:
 
 ```bash
-./gradlew :app:assembleDebug
+npm run dev
+```
+
+Type-check and build for production:
+
+```bash
+npm run lint
+npm run build
 ```

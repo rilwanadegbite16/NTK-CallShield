@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Warm Ivory Sanctuary (Light Mode) */
+    --shield-canvas: #FAF7F2;
+    --shield-surface: #FFFFFF;
+    --shield-surface-low: #F3EFE6;
+    --shield-surface-high: #E7E0D3;
+    --shield-border: #E5DDD0;
+    --shield-ink: #141A24;
+    --shield-muted: #586272;
+
+    --shield-verified: #0B7A69;
+    --shield-verified-strong: #095F52;
+    --shield-verified-bg: #E2F5F0;
+    --shield-caution: #B45309;
+    --shield-caution-bg: #FEF3C7;
+    --shield-danger: #C81E1E;
+    --shield-danger-bg: #FEE2E2;
+    --shield-info: #0369A1;
+    --shield-info-bg: #E0F2FE;
+
+    --shield-glass-bg: rgba(255, 255, 255, 0.76);
+    --shield-glass-bg-subtle: rgba(255, 255, 255, 0.54);
+    --shield-glass-border: rgba(229, 221, 208, 0.9);
+    --shield-glass-highlight: rgba(255, 255, 255, 0.92);
+    --shield-glass-shadow: 0 12px 34px -6px rgba(20, 26, 36, 0.075), 0 2px 6px rgba(20, 26, 36, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+    --cs-bg: var(--shield-canvas);
+    --cs-surface: var(--shield-surface);
+    --cs-surface-low: var(--shield-surface-low);
+    --cs-surface-high: var(--shield-surface-high);
+    --cs-border: var(--shield-border);
+    --cs-ink: var(--shield-ink);
+    --cs-ink-muted: var(--shield-muted);
+    --cs-verified: var(--shield-verified);
+    --cs-verified-container: var(--shield-verified-bg);
+    --cs-caution: var(--shield-caution);
+    --cs-caution-container: var(--shield-caution-bg);
+    --cs-danger: var(--shield-danger);
+    --cs-danger-container: var(--shield-danger-bg);
+    --cs-info: var(--shield-info);
+    --cs-info-container: var(--shield-info-bg);
+  }
+
+  .dark {
+    /* Midnight Velvet & Luminous Jade */
+    --shield-canvas: #070B13;
+    --shield-surface: #101827;
+    --shield-surface-low: #0C1320;
+    --shield-surface-high: #1A253A;
+    --shield-border: #202D44;
+    --shield-ink: #F8FAFC;
+    --shield-muted: #9AA6B8;
+
+    --shield-verified: #2DD4BF;
+    --shield-verified-strong: #14B8A6;
+    --shield-verified-bg: #0D383D;
+    --shield-caution: #F59E0B;
+    --shield-caution-bg: #3A2708;
+    --shield-danger: #F87171;
+    --shield-danger-bg: #3D1318;
+    --shield-info: #38BDF8;
+    --shield-info-bg: #0C2D48;
+
+    --shield-glass-bg: rgba(16, 24, 39, 0.72);
+    --shield-glass-bg-subtle: rgba(12, 19, 32, 0.56);
+    --shield-glass-border: rgba(255, 255, 255, 0.11);
+    --shield-glass-highlight: rgba(255, 255, 255, 0.08);
+    --shield-glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .dark.amoled {
+    --shield-canvas: #000000;
+    --shield-surface: #0A0F1A;
+    --shield-surface-low: #05080F;
+    --shield-surface-high: #141E30;
+    --shield-border: #1C2638;
+
+    --shield-glass-bg: rgba(10, 15, 26, 0.8);
+    --shield-glass-bg-subtle: rgba(5, 8, 15, 0.65);
+    --shield-glass-border: rgba(255, 255, 255, 0.09);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--shield-canvas);
+    background-image:
+      radial-gradient(
+        ellipse 70% 45% at 88% -8%,
+        color-mix(in srgb, var(--shield-verified) 11%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 60% 42% at 10% 18%,
+        color-mix(in srgb, var(--shield-info) 8%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 55% 40% at 60% 95%,
+        color-mix(in srgb, var(--shield-verified) 6%, transparent),
+        transparent 72%
+      );
+    background-attachment: fixed;
+    color: var(--shield-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.battery-saver *, .battery-saver *::before, .battery-saver *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
