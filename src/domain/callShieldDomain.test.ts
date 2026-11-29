@@ -13,13 +13,23 @@ import {
   ThreatCategory,
 } from './models';
 import { computeContactAutoLabel } from './contactAutoLabeler';
+import {
+  removeLookupHistoryEntry,
+  syncLookupHistoryFromIntel,
+  upsertLookupHistory,
+} from './lookupHistory';
 import { OfflineDeltaUpdater } from './offlineDeltaUpdater';
 import { PhoneNumberNormalizer } from './phoneNumberNormalizer';
 import { buildScamHeatmapData, classifyGeoOrigin } from './scamHeatmapAnalytics';
 import { ScamUrlAnalyzer } from './scamUrlAnalyzer';
 import { SpamBloomFilter } from './spamBloomFilter';
 import { buildThreatIntelligenceData } from './threatIntelligenceAnalytics';
-import { buildThreatReportSummary, formatShareableCallReportText } from './threatReportExporter';
+import {
+  buildCallerIntelligenceJsonReport,
+  buildThreatReportSummary,
+  formatShareableCallReportText,
+  serializeCallerIntelligenceJson,
+} from './threatReportExporter';
 
 test('PhoneNumberNormalizer normalizes US, international, and hidden callers without area-code collisions', () => {
   assert.equal(PhoneNumberNormalizer.normalize('(415) 555-0199'), '+14155550199');
@@ -525,3 +535,116 @@ test('buildThreatIntelligenceData generates 7D, 30D, and 90D time-series and vec
   assert.equal(r90.series.length, 12);
   assert.ok(r90.carrierSignals.some((c) => c.status === 'Spoof Warning' && c.count >= 3));
 });
+
+test('buildCallerIntelligenceJsonReport generates structured, valid summary JSON for local export', () => {
+  const report = {
+    normalizedNumber: '+18885550194',
+    displayNumber: '+1 (888) 555-0194',
+    callerName: 'Auto-Warranty Scam Bot',
+    riskScore: 96,
+    lineType: LineType.VOIP,
+    carrier: 'Onvoy Spectrum VoIP',
+    region: 'North America',
+    verificationStatus: CarrierVerificationStatus.SPOOF_WARNING,
+    category: ThreatCategory.ROBOCALL,
+    communityReports: 4820,
+    communityTags: ['Scam Robocall', 'Auto Warranty'],
+    simSwapRisk: 'High',
+    callForwardingRisk: 'Active Forwarding',
+    smsPumpingRisk: 'High',
+    isVerifiedBusiness: false,
+    isFinancialInstitution: false,
+    isWhitelisted: false,
+    isBlacklisted: true,
+    sourceLabel: 'Offline Protection Database',
+  };
+
+  const payload = buildCallerIntelligenceJsonReport(report, 1_700_000_000_000);
+  assert.equal(payload.app, 'NTK CallShield');
+  assert.equal(payload.reportType, 'CallerIntelligenceSummary');
+  assert.equal(payload.filename, 'NTK-CallShield-Caller-18885550194.json');
+  assert.equal(payload.caller.riskLevel, 'High Risk');
+  assert.equal(payload.caller.riskScore, 96);
+  assert.equal(payload.caller.category, 'Scam Robocall');
+  assert.equal(payload.networkIntelligence.lineType, 'Internet VoIP');
+  assert.equal(payload.networkIntelligence.communityReports, 4820);
+  assert.deepEqual(payload.networkIntelligence.communityTags, ['Scam Robocall', 'Auto Warranty']);
+
+  const json = serializeCallerIntelligenceJson(payload);
+  const parsed = JSON.parse(json);
+  assert.equal(parsed.caller.normalizedNumber, '+18885550194');
+  assert.equal(parsed.networkIntelligence.sourceLabel, 'Offline Protection Database');
+});
+
+test('lookupHistory helpers deduplicate, cap, remove, and sync persisted number lookups', () => {
+  const baseReport = {
+    normalizedNumber: '+18009359935',
+    displayNumber: '+1 (800) 935-9935',
+    callerName: 'Chase Bank',
+    riskScore: 2,
+    lineType: LineType.TOLL_FREE,
+    carrier: 'Verizon Business',
+    region: 'North America',
+    verificationStatus: CarrierVerificationStatus.VERIFIED,
+    category: ThreatCategory.VERIFIED_BANK,
+    communityReports: 0,
+    communityTags: ['Verified Bank'],
+    simSwapRisk: 'Low',
+    callForwardingRisk: 'None',
+    smsPumpingRisk: 'Low',
+    isVerifiedBusiness: true,
+    isFinancialInstitution: true,
+    isWhitelisted: false,
+    isBlacklisted: false,
+    sourceLabel: 'Offline Protection Database',
+  };
+  const scamReport = {
+    ...baseReport,
+    normalizedNumber: '+18885550194',
+    displayNumber: '+1 (888) 555-0194',
+    callerName: 'Auto-Warranty Scam Bot',
+    riskScore: 96,
+    category: ThreatCategory.ROBOCALL,
+    verificationStatus: CarrierVerificationStatus.SPOOF_WARNING,
+  };
+
+  let history = upsertLookupHistory([], baseReport, 1000, 2);
+  history = upsertLookupHistory(history, scamReport, 2000, 2);
+  assert.equal(history.length, 2);
+  assert.equal(history[0].normalizedNumber, '+18885550194');
+  assert.equal(history[1].normalizedNumber, '+18009359935');
+
+  // Re-looking up Chase Bank moves it to top without creating a duplicate
+  history = upsertLookupHistory(history, baseReport, 3000, 2);
+  assert.equal(history.length, 2);
+  assert.equal(history[0].normalizedNumber, '+18009359935');
+  assert.equal(history[0].lookedUpAtMillis, 3000);
+
+  // Adding a third item enforces maxItems=2
+  const thirdReport = {
+    ...baseReport,
+    normalizedNumber: '+14155550182',
+    displayNumber: '+1 (415) 555-0182',
+    callerName: 'VoIP Solar',
+    riskScore: 62,
+  };
+  history = upsertLookupHistory(history, thirdReport, 4000, 2);
+  assert.equal(history.length, 2);
+  assert.equal(history[0].normalizedNumber, '+14155550182');
+  assert.equal(history[1].normalizedNumber, '+18009359935');
+
+  // Syncing intel updates risk score and label in persisted history
+  history = syncLookupHistoryFromIntel(history, '+14155550182', {
+    callerName: 'Blocked Solar Bot',
+    riskScore: 98,
+    category: ThreatCategory.ROBOCALL,
+  });
+  assert.equal(history[0].callerName, 'Blocked Solar Bot');
+  assert.equal(history[0].riskScore, 98);
+
+  // Removing an item drops it cleanly
+  history = removeLookupHistoryEntry(history, '+14155550182');
+  assert.equal(history.length, 1);
+  assert.equal(history[0].normalizedNumber, '+18009359935');
+});
+

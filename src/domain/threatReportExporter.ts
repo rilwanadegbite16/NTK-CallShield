@@ -4,6 +4,7 @@ import {
   CallLogRecord,
   CARRIER_VERIFICATION_INFO,
   LINE_TYPE_LABELS,
+  PhoneIntelligenceReport,
   PhoneIntelRecord,
   THREAT_CATEGORY_LABELS,
 } from './models';
@@ -371,3 +372,154 @@ export async function shareCallReportNative(
   }
   return 'copied';
 }
+
+export interface CallerIntelligenceJsonReport {
+  app: 'NTK CallShield';
+  reportType: 'CallerIntelligenceSummary';
+  schemaVersion: 1;
+  generatedAtIso: string;
+  generatedAtFormatted: string;
+  filename: string;
+  caller: {
+    callerName: string;
+    displayNumber: string;
+    normalizedNumber: string;
+    riskScore: number;
+    riskLevel: 'High Risk' | 'Caution' | 'Safe';
+    verdict: string;
+    category: string;
+    verificationStatus: string;
+    verificationTechnical: string;
+    isVerifiedBusiness: boolean;
+    isFinancialInstitution: boolean;
+    isWhitelisted: boolean;
+    isBlacklisted: boolean;
+  };
+  networkIntelligence: {
+    lineType: string;
+    carrier: string;
+    region: string;
+    simSwapRisk: string;
+    callForwardingRisk: string;
+    smsPumpingRisk: string;
+    communityReports: number;
+    communityTags: string[];
+    sourceLabel: string;
+  };
+  recommendedAction: string;
+  privacyNote: string;
+}
+
+export function buildCallerIntelligenceJsonReport(
+  report: PhoneIntelligenceReport,
+  now = Date.now()
+): CallerIntelligenceJsonReport {
+  const riskLevel: CallerIntelligenceJsonReport['caller']['riskLevel'] =
+    report.riskScore >= 70 ? 'High Risk' : report.riskScore >= 35 ? 'Caution' : 'Safe';
+
+  const verdict =
+    report.riskScore >= 70
+      ? 'High risk — Do not answer or share codes'
+      : report.riskScore >= 35
+      ? 'Use caution — Unverified caller'
+      : 'Safe to answer — Verified trusted caller';
+
+  const recommendedAction =
+    report.riskScore >= 70
+      ? 'Block this number and avoid sharing one-time verification codes, banking PINs, or payment details.'
+      : report.riskScore >= 35
+      ? 'Verify the caller independently using an official number before returning the call or sharing personal details.'
+      : 'Caller matches verified local or carrier records. Stay alert for unexpected sensitive requests.';
+
+  const sanitizedDigits =
+    report.normalizedNumber === 'PRIVATE'
+      ? 'private'
+      : report.normalizedNumber.replace(/[^a-zA-Z0-9]/g, '') || 'unknown';
+
+  const verificationInfo = CARRIER_VERIFICATION_INFO[report.verificationStatus];
+
+  return {
+    app: 'NTK CallShield',
+    reportType: 'CallerIntelligenceSummary',
+    schemaVersion: 1,
+    generatedAtIso: new Date(now).toISOString(),
+    generatedAtFormatted: formatDateTime(now),
+    filename: `NTK-CallShield-Caller-${sanitizedDigits}.json`,
+    caller: {
+      callerName: report.callerName,
+      displayNumber: report.displayNumber,
+      normalizedNumber: report.normalizedNumber,
+      riskScore: report.riskScore,
+      riskLevel,
+      verdict,
+      category: THREAT_CATEGORY_LABELS[report.category],
+      verificationStatus: verificationInfo.plainLabel,
+      verificationTechnical: verificationInfo.technicalLabel,
+      isVerifiedBusiness: report.isVerifiedBusiness,
+      isFinancialInstitution: report.isFinancialInstitution,
+      isWhitelisted: report.isWhitelisted,
+      isBlacklisted: report.isBlacklisted,
+    },
+    networkIntelligence: {
+      lineType: LINE_TYPE_LABELS[report.lineType],
+      carrier: report.carrier,
+      region: report.region,
+      simSwapRisk: report.simSwapRisk,
+      callForwardingRisk: report.callForwardingRisk,
+      smsPumpingRisk: report.smsPumpingRisk,
+      communityReports: report.communityReports,
+      communityTags: [...report.communityTags],
+      sourceLabel: report.sourceLabel,
+    },
+    recommendedAction,
+    privacyNote: 'Generated locally on-device by NTK CallShield with zero contact data uploaded.',
+  };
+}
+
+export function serializeCallerIntelligenceJson(payload: CallerIntelligenceJsonReport): string {
+  return JSON.stringify(payload, null, 2);
+}
+
+export async function exportCallerIntelligenceJsonReport(
+  report: PhoneIntelligenceReport,
+  now = Date.now()
+): Promise<{ outcome: 'shared' | 'downloaded'; filename: string; json: string }> {
+  const payload = buildCallerIntelligenceJsonReport(report, now);
+  const json = serializeCallerIntelligenceJson(payload);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+
+  // Attempt native file share on supported mobile browsers, else download locally
+  try {
+    const jsonFile = new File([blob], payload.filename, { type: 'application/json' });
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [jsonFile] })
+    ) {
+      await navigator.share({
+        title: `NTK CallShield Caller Report — ${payload.caller.displayNumber}`,
+        text: `${payload.caller.callerName} (${payload.caller.riskScore}/100 ${payload.caller.riskLevel}): ${payload.caller.verdict}`,
+        files: [jsonFile],
+      });
+      return { outcome: 'shared', filename: payload.filename, json };
+    }
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      // User dismissed share sheet; fall through to direct JSON file download
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = payload.filename;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  return { outcome: 'downloaded', filename: payload.filename, json };
+}
+

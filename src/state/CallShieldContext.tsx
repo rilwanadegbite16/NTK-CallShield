@@ -28,6 +28,7 @@ import {
   formatFlagsSummary,
   GuardianBadge,
   LineType,
+  LookupHistoryEntry,
   MissionProgressRecord,
   MyCallerCard,
   OfflineRegionRecord,
@@ -54,10 +55,16 @@ import {
   UserSettings,
   WeeklySafetySummary,
 } from '../domain/models';
+import {
+  removeLookupHistoryEntry,
+  syncLookupHistoryFromIntel,
+  upsertLookupHistory,
+} from '../domain/lookupHistory';
 import { OfflineDeltaUpdater, SnapshotRecord } from '../domain/offlineDeltaUpdater';
 import { PhoneNumberNormalizer } from '../domain/phoneNumberNormalizer';
 import { ScamUrlAnalyzer } from '../domain/scamUrlAnalyzer';
 import { SpamBloomFilter } from '../domain/spamBloomFilter';
+import { AndroidTelecomBridge } from '../native/androidTelecomBridge';
 
 const STORAGE_KEY = 'ntk_callshield_state_v1';
 
@@ -71,6 +78,7 @@ interface PersistedState {
   offlineRegions: OfflineRegionRecord[];
   privacyAudits: PrivacyAuditRecord[];
   missions: MissionProgressRecord[];
+  lookupHistory: LookupHistoryEntry[];
   permissionStatus: TelecomPermissionStatus;
   usingDemoData: boolean;
 }
@@ -108,6 +116,7 @@ function loadInitialPersistedState(): PersistedState {
     offlineRegions: seedOfflineRegions(now),
     privacyAudits: seedPrivacyAudits(now),
     missions: seedMissions(),
+    lookupHistory: [],
     permissionStatus: defaultPermissionStatus(),
     usingDemoData: true,
   };
@@ -132,6 +141,7 @@ function loadInitialPersistedState(): PersistedState {
       privacyAudits: Array.isArray(parsed.privacyAudits) ? parsed.privacyAudits : fallback.privacyAudits,
       missions:
         Array.isArray(parsed.missions) && parsed.missions.length > 0 ? parsed.missions : fallback.missions,
+      lookupHistory: Array.isArray(parsed.lookupHistory) ? parsed.lookupHistory : fallback.lookupHistory,
       permissionStatus: { ...fallback.permissionStatus, ...(parsed.permissionStatus ?? {}) },
       usingDemoData: typeof parsed.usingDemoData === 'boolean' ? parsed.usingDemoData : true,
     };
@@ -197,6 +207,7 @@ interface CallShieldContextValue {
   isSyncingDeviceData: boolean;
   lookupQuery: string;
   lookupReport: PhoneIntelligenceReport | null;
+  lookupHistory: LookupHistoryEntry[];
   isLookingUpNumber: boolean;
   lookupScanStage: number;
   urlScanInput: string;
@@ -259,6 +270,8 @@ interface CallShieldContextValue {
 
   updateLookupQuery: (q: string) => void;
   runReverseLookup: (inputOverride?: string) => void;
+  removeLookupHistoryItem: (normalizedNumber: string) => void;
+  clearLookupHistory: () => void;
   updateUrlScanInput: (text: string) => void;
   runUrlPhishingScan: (inputOverride?: string) => void;
   setSmsCategoryFilter: (category: SmsCategory | null) => void;
@@ -282,6 +295,7 @@ interface CallShieldContextValue {
   clearDemoData: () => void;
   logAndScreenNumber: (rawNumber: string) => void;
   recordPdfExport: (rawNumber: string, callerName: string) => void;
+  recordJsonReportExport: (rawNumber: string, callerName: string) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setUseDynamicColor: (enabled: boolean) => void;
   updateOverlayConfig: (style?: OverlayStyle, verticalPosition?: number) => void;
@@ -353,6 +367,30 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       // Ignore quota errors in private browsing
     }
   }, [store]);
+
+  // Sync native Android OS permission state on startup when installed as an Android app
+  useEffect(() => {
+    if (!AndroidTelecomBridge.isNativeAndroid()) return;
+    void AndroidTelecomBridge.getPermissionStatus().then((nativeStatus) => {
+      if (!nativeStatus) return;
+      setStore((prev) => ({
+        ...prev,
+        permissionStatus: { ...prev.permissionStatus, ...nativeStatus },
+      }));
+    });
+  }, []);
+
+  // Push active blocked numbers & master shield state into native Android SharedPreferences for CallScreeningService
+  useEffect(() => {
+    if (!AndroidTelecomBridge.isNativeAndroid()) return;
+    const blockedNumbers = store.phoneIntelList
+      .filter((r) => !r.isWhitelisted && (r.isBlacklisted || r.riskScore >= 75))
+      .map((r) => r.normalizedNumber);
+    void AndroidTelecomBridge.syncBlocklistToNative(
+      blockedNumbers,
+      store.settings.masterProtectionEnabled
+    );
+  }, [store.phoneIntelList, store.settings.masterProtectionEnabled]);
 
   // Apply Theme classes on <html>
   useEffect(() => {
@@ -616,6 +654,28 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   // Permissions & Sync
   const grantPermission = useCallback(
     (key: keyof TelecomPermissionStatus) => {
+      if (AndroidTelecomBridge.isNativeAndroid()) {
+        void AndroidTelecomBridge.requestPermission(key).then((granted) => {
+          if (granted === null) {
+            setStore((prev) => ({
+              ...prev,
+              permissionStatus: { ...prev.permissionStatus, [key]: true },
+            }));
+            return;
+          }
+          setStore((prev) => ({
+            ...prev,
+            permissionStatus: { ...prev.permissionStatus, [key]: granted },
+          }));
+          showMessage(
+            granted
+              ? 'Android permission granted'
+              : 'Enable this permission in Android Settings to activate screening'
+          );
+        });
+        return;
+      }
+
       setStore((prev) => ({
         ...prev,
         permissionStatus: { ...prev.permissionStatus, [key]: true },
@@ -780,7 +840,19 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                 : c
             )
           : prev.contacts;
-        const nextState = { ...prev, phoneIntelList: nextList, contacts: nextContacts };
+        const nextLookupHistory = previous
+          ? syncLookupHistoryFromIntel(prev.lookupHistory, normalized, {
+              callerName: previous.callerName,
+              riskScore: previous.isWhitelisted ? 0 : previous.riskScore,
+              category: previous.category,
+            })
+          : prev.lookupHistory;
+        const nextState = {
+          ...prev,
+          phoneIntelList: nextList,
+          contacts: nextContacts,
+          lookupHistory: nextLookupHistory,
+        };
         if (lookupQuery && PhoneNumberNormalizer.normalize(lookupQuery) === normalized) {
           setLookupReport(buildReverseLookupReport(normalized, nextState).report);
         }
@@ -832,7 +904,17 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const nextContacts = prev.contacts.map((c) =>
           numbersMatch(c.normalizedNumber, normalized) ? { ...c, isWhitelisted: false } : c
         );
-        const nextState = { ...prev, phoneIntelList: nextList, contacts: nextContacts };
+        const nextLookupHistory = syncLookupHistoryFromIntel(prev.lookupHistory, normalized, {
+          callerName: updatedRecord.callerName,
+          riskScore: updatedRecord.riskScore,
+          category: updatedRecord.category,
+        });
+        const nextState = {
+          ...prev,
+          phoneIntelList: nextList,
+          contacts: nextContacts,
+          lookupHistory: nextLookupHistory,
+        };
         setLookupReport((cur) =>
           cur?.normalizedNumber === normalized ? buildReverseLookupReport(normalized, nextState).report : cur
         );
@@ -888,7 +970,17 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const nextContacts = prev.contacts.map((c) =>
           numbersMatch(c.normalizedNumber, normalized) ? { ...c, isWhitelisted: true } : c
         );
-        const nextState = { ...prev, phoneIntelList: nextList, contacts: nextContacts };
+        const nextLookupHistory = syncLookupHistoryFromIntel(prev.lookupHistory, normalized, {
+          callerName: updatedRecord.callerName,
+          riskScore: 0,
+          category: updatedRecord.category,
+        });
+        const nextState = {
+          ...prev,
+          phoneIntelList: nextList,
+          contacts: nextContacts,
+          lookupHistory: nextLookupHistory,
+        };
         setLookupReport((cur) =>
           cur?.normalizedNumber === normalized ? buildReverseLookupReport(normalized, nextState).report : cur
         );
@@ -1014,6 +1106,11 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           false
         );
         const progressed = progressMission(prev.missions, prev.settings, 'mission_report_spam');
+        const nextLookupHistory = syncLookupHistoryFromIntel(prev.lookupHistory, normalized, {
+          callerName: updated.callerName,
+          riskScore: newRisk,
+          category,
+        });
         const nextState: PersistedState = {
           ...prev,
           phoneIntelList: nextList,
@@ -1021,6 +1118,7 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           privacyAudits: nextAudits,
           missions: progressed.missions,
           settings: progressed.settings,
+          lookupHistory: nextLookupHistory,
         };
         setLookupReport((cur) =>
           cur?.normalizedNumber === normalized ? buildReverseLookupReport(normalized, nextState).report : cur
@@ -1237,12 +1335,13 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const t3 = window.setTimeout(() => {
         const { report, audit } = buildReverseLookupReport(target, storeRef.current);
         setLookupReport(report);
-        if (audit) {
-          setStore((prev) => ({
-            ...prev,
-            privacyAudits: appendAudit(prev.privacyAudits, audit.eventType, audit.detail, audit.leftDevice),
-          }));
-        }
+        setStore((prev) => ({
+          ...prev,
+          lookupHistory: upsertLookupHistory(prev.lookupHistory, report, Date.now()),
+          privacyAudits: audit
+            ? appendAudit(prev.privacyAudits, audit.eventType, audit.detail, audit.leftDevice)
+            : prev.privacyAudits,
+        }));
         setIsLookingUpNumber(false);
         setLookupScanStage(0);
       }, batterySaver ? 120 : 740);
@@ -1250,6 +1349,28 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     },
     [buildReverseLookupReport, lookupQuery]
   );
+
+  const removeLookupHistoryItem = useCallback((normalizedNumber: string) => {
+    setStore((prev) => ({
+      ...prev,
+      lookupHistory: removeLookupHistoryEntry(prev.lookupHistory, normalizedNumber),
+    }));
+  }, []);
+
+  const clearLookupHistory = useCallback(() => {
+    const previousHistory = storeRef.current.lookupHistory;
+    if (previousHistory.length === 0) return;
+    setStore((prev) => ({
+      ...prev,
+      lookupHistory: [],
+    }));
+    showMessage('Cleared recent lookup history', 'Undo', () => {
+      setStore((prev) => ({
+        ...prev,
+        lookupHistory: previousHistory,
+      }));
+    });
+  }, [showMessage]);
 
   const runUrlPhishingScan = useCallback(
     (inputOverride?: string) => {
@@ -1674,6 +1795,21 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }));
   }, []);
 
+  const recordJsonReportExport = useCallback((rawNumber: string, callerName: string) => {
+    const norm = PhoneNumberNormalizer.isHiddenOrPrivate(rawNumber)
+      ? 'PRIVATE'
+      : PhoneNumberNormalizer.normalize(rawNumber);
+    setStore((prev) => ({
+      ...prev,
+      privacyAudits: appendAudit(
+        prev.privacyAudits,
+        'JSON REPORT EXPORTED',
+        `Generated local JSON Caller Intelligence summary for ${callerName} (${maskNumber(norm)}).`,
+        false
+      ),
+    }));
+  }, []);
+
   // Test Lab Simulator
   const screenIncomingCallInternal = (
     current: PersistedState,
@@ -2005,6 +2141,7 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     isSyncingDeviceData,
     lookupQuery,
     lookupReport,
+    lookupHistory: store.lookupHistory,
     isLookingUpNumber,
     lookupScanStage,
     urlScanInput,
@@ -2054,6 +2191,8 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setAutoUpdateWifiOnly,
     updateLookupQuery: setLookupQuery,
     runReverseLookup,
+    removeLookupHistoryItem,
+    clearLookupHistory,
     updateUrlScanInput: setUrlScanInput,
     runUrlPhishingScan,
     setSmsCategoryFilter: setSelectedSmsCategory,
@@ -2075,6 +2214,7 @@ export const CallShieldProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     clearDemoData,
     logAndScreenNumber,
     recordPdfExport,
+    recordJsonReportExport,
     setThemeMode,
     setUseDynamicColor,
     updateOverlayConfig,

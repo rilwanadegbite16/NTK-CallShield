@@ -7,6 +7,7 @@ import {
   CloudOff,
   Database,
   Fingerprint,
+  Flame,
   FlaskConical,
   Layers,
   ListChecks,
@@ -22,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { InfoExplainChip, PremiumCard, StatusPillBadge } from '../components/SafetyUi';
+import { ScamActivityHeatmap } from '../components/ScamActivityHeatmap';
 import {
   BLOCK_ACTION_LABELS,
   BlockAction,
@@ -100,6 +102,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   } = useCallShield();
 
   const [advancedRulesExpanded, setAdvancedRulesExpanded] = useState(expandAdvancedRules);
+  const [heatmapExpanded, setHeatmapExpanded] = useState(false);
   const [showAddRuleSheet, setShowAddRuleSheet] = useState(false);
   const [showChangePinDialog, setShowChangePinDialog] = useState(false);
   const [newPin, setNewPin] = useState('');
@@ -553,6 +556,39 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         badge="Simulator"
         onClick={onOpenTestLab}
       />
+
+      {/* Hidden-by-default Scam Activity Heatmap Drawer */}
+      <PremiumCard className="p-4 space-y-3">
+        <button
+          type="button"
+          aria-expanded={heatmapExpanded}
+          onClick={() => setHeatmapExpanded((v) => !v)}
+          className="flex w-full items-center justify-between gap-3 text-left"
+        >
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-xl bg-[var(--shield-danger-bg)] text-[var(--shield-danger)]">
+              <Flame className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-[var(--shield-ink)]">Scam Activity Heatmap</p>
+              <p className="text-xs text-[var(--shield-muted)]">
+                Regional spam origins &amp; hotspot grid (kept off Home for a cleaner view)
+              </p>
+            </div>
+          </div>
+          {heatmapExpanded ? (
+            <ChevronUp className="h-5 w-5 shrink-0 text-[var(--shield-muted)]" />
+          ) : (
+            <ChevronDown className="h-5 w-5 shrink-0 text-[var(--shield-muted)]" />
+          )}
+        </button>
+
+        {heatmapExpanded && (
+          <div className="border-t border-[var(--shield-border)] pt-3">
+            <ScamActivityHeatmap />
+          </div>
+        )}
+      </PremiumCard>
 
       {/* Add Rule Modal */}
       {showAddRuleSheet && (

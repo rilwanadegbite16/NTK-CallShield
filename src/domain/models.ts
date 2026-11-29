@@ -283,6 +283,16 @@ export interface PhoneIntelligenceReport {
   sourceLabel: string;
 }
 
+export interface LookupHistoryEntry {
+  normalizedNumber: string;
+  displayNumber: string;
+  callerName: string;
+  riskScore: number;
+  category: ThreatCategory;
+  verificationStatus: CarrierVerificationStatus;
+  lookedUpAtMillis: number;
+}
+
 export interface UrlRiskFactor {
   title: string;
   detail: string;

@@ -4,7 +4,9 @@ import {
   Ban,
   CheckCircle2,
   Clipboard,
+  Clock,
   Copy,
+  Download,
   Flag,
   History,
   Info,
@@ -33,6 +35,11 @@ import {
   SmsCategory,
   ThreatCategory,
 } from '../domain/models';
+import {
+  buildCallerIntelligenceJsonReport,
+  exportCallerIntelligenceJsonReport,
+  serializeCallerIntelligenceJson,
+} from '../domain/threatReportExporter';
 import { useCallShield } from '../state/CallShieldContext';
 
 interface CheckScreenProps {
@@ -91,23 +98,39 @@ export const CheckScreen: React.FC<CheckScreenProps> = ({
   );
 };
 
+function formatRelativeLookupTime(timestampMillis: number): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - timestampMillis) / 1000));
+  if (diffSec < 60) return 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  return `${diffDays}d ago`;
+}
+
 const ReversePhoneLookupSection: React.FC<{ onOpenCallsForNumber: (num: string) => void }> = ({
   onOpenCallsForNumber,
 }) => {
   const {
     lookupQuery,
     lookupReport,
+    lookupHistory,
     isLookingUpNumber,
     lookupScanStage,
     updateLookupQuery,
     runReverseLookup,
+    removeLookupHistoryItem,
+    clearLookupHistory,
     blockNumberWithUndo,
     whitelistNumberWithUndo,
     reportNumberWithUndo,
+    recordJsonReportExport,
     showMessage,
   } = useCallShield();
 
   const [showReportSheet, setShowReportSheet] = useState(false);
+  const [isExportingJson, setIsExportingJson] = useState(false);
 
   const quickSamples: Array<[string, string]> = [
     ['Chase Bank', '+18009359935'],
@@ -126,6 +149,36 @@ const ReversePhoneLookupSection: React.FC<{ onOpenCallsForNumber: (num: string) 
       }
     } catch {
       showMessage('Paste a number into the field above');
+    }
+  };
+
+  const handleExportJsonReport = async () => {
+    if (!lookupReport || isExportingJson) return;
+    setIsExportingJson(true);
+    try {
+      const { outcome, filename } = await exportCallerIntelligenceJsonReport(lookupReport);
+      recordJsonReportExport(lookupReport.normalizedNumber, lookupReport.callerName);
+      showMessage(
+        outcome === 'shared'
+          ? `Shared Caller Intelligence JSON (${filename})`
+          : `Saved Caller Intelligence JSON (${filename})`
+      );
+    } catch {
+      showMessage('Could not export JSON report');
+    } finally {
+      setIsExportingJson(false);
+    }
+  };
+
+  const handleCopyJsonReport = async () => {
+    if (!lookupReport) return;
+    const payload = buildCallerIntelligenceJsonReport(lookupReport);
+    const json = serializeCallerIntelligenceJson(payload);
+    try {
+      await navigator.clipboard.writeText(json);
+      showMessage('Copied Caller Intelligence JSON to clipboard');
+    } catch {
+      showMessage('Use Export Report to save the JSON file locally');
     }
   };
 
@@ -191,6 +244,78 @@ const ReversePhoneLookupSection: React.FC<{ onOpenCallsForNumber: (num: string) 
           </div>
         </div>
       </PremiumCard>
+
+      {lookupHistory.length > 0 && (
+        <PremiumCard className="p-4 space-y-2.5" aria-label="Recent Lookups">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[var(--shield-gold)]" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--shield-muted)]">
+                Recent Lookups ({lookupHistory.length})
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={clearLookupHistory}
+              aria-label="Clear recent lookups"
+              className="rounded-lg px-2 py-1 text-xs font-semibold text-[var(--shield-muted)] transition-colors hover:bg-[var(--shield-surface-low)] hover:text-[var(--shield-ink)] whitespace-nowrap"
+            >
+              Clear All
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
+            {lookupHistory.map((entry) => {
+              const riskTone = getRiskLevel(entry.riskScore);
+              const riskLabel =
+                entry.riskScore >= 70
+                  ? 'High Risk'
+                  : entry.riskScore >= 35
+                  ? 'Caution'
+                  : 'Safe';
+              const isActive = lookupReport?.normalizedNumber === entry.normalizedNumber;
+
+              return (
+                <div
+                  key={entry.normalizedNumber}
+                  className={`flex items-center gap-2 rounded-xl border p-1.5 transition-colors ${
+                    isActive
+                      ? 'border-[var(--shield-gold-border)] bg-[var(--shield-gold-bg)]/60'
+                      : 'border-[var(--shield-border)] bg-[var(--shield-surface-low)]/75 hover:border-[var(--shield-gold-border)]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => runReverseLookup(entry.normalizedNumber)}
+                    className="flex min-h-[44px] min-w-0 flex-1 items-center justify-between gap-2.5 rounded-lg px-2 py-1 text-left"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[var(--shield-ink)]">
+                        {entry.callerName}
+                      </p>
+                      <p className="font-mono-tabular truncate text-xs text-[var(--shield-muted)]">
+                        {entry.displayNumber} · {formatRelativeLookupTime(entry.lookedUpAtMillis)}
+                      </p>
+                    </div>
+                    <StatusPillBadge
+                      text={`${riskLabel} · ${entry.riskScore}`}
+                      tone={riskTone}
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeLookupHistoryItem(entry.normalizedNumber)}
+                    aria-label={`Remove ${entry.displayNumber} from recent lookups`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--shield-muted)] transition-colors hover:bg-[var(--shield-surface-high)] hover:text-[var(--shield-ink)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </PremiumCard>
+      )}
 
       {isLookingUpNumber ? (
         <ScanProgressIndicator query={lookupQuery} stage={lookupScanStage} />
@@ -359,6 +484,27 @@ const ReversePhoneLookupSection: React.FC<{ onOpenCallsForNumber: (num: string) 
             >
               <Flag className="h-4 w-4" />
               <span>Report</span>
+            </button>
+          </div>
+
+          <div className="flex gap-2 pt-0.5">
+            <button
+              type="button"
+              disabled={isExportingJson}
+              onClick={handleExportJsonReport}
+              className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--shield-gold-border)] bg-[var(--shield-gold-bg)] px-3.5 text-xs font-bold text-[var(--shield-gold)] transition-colors hover:bg-[var(--shield-gold-bg)]/80 disabled:opacity-60 whitespace-nowrap"
+            >
+              <Download className="h-4 w-4" />
+              <span>{isExportingJson ? 'Exporting JSON…' : 'Export Report'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyJsonReport}
+              aria-label="Copy JSON summary"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--shield-border)] bg-[var(--shield-surface)] px-3.5 text-xs font-semibold text-[var(--shield-ink)] transition-colors hover:bg-[var(--shield-surface-low)] whitespace-nowrap shrink-0"
+            >
+              <Copy className="h-3.5 w-3.5 text-[var(--shield-muted)]" />
+              <span>Copy JSON</span>
             </button>
           </div>
         </PremiumCard>

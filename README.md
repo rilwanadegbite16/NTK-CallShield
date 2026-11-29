@@ -35,3 +35,30 @@ Type-check and build for production:
 npm run lint
 npm run build
 ```
+
+---
+
+## Building & Installing the Android App (`com.ntk.callshield`)
+
+This project includes a native Android Studio project in `android/` powered by Capacitor (`minSdk 29` / Android 10+ through `targetSdk 36`), complete with a real `NtkCallScreeningService` (`android.telecom.CallScreeningService`) and native permission bridge (`RoleManager.ROLE_CALL_SCREENING`, `SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS`).
+
+### Option 1: Build APK Automatically in GitHub Actions (No Local Android Studio Needed)
+1. Push or export this project to a GitHub repository.
+2. Open the **Actions** tab and run **Build Android APK (NTK CallShield)**.
+3. Download the **`NTK-CallShield-Android-APK`** artifact (`app-debug.apk`) and install it on your Android phone.
+
+### Option 2: Build & Install with Android Studio (USB or APK)
+1. Sync the latest bundle into the Android project:
+   ```bash
+   npm install
+   npm run android:sync
+   ```
+2. Open `android/` in **Android Studio** (or run `npm run android:open`).
+3. Connect your Android phone with USB Debugging enabled and press **Run**, or choose **Build → Build Bundle(s) / APK(s) → Build APK(s)** to generate `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### Option 3: Build APK from Command Line (Requires Java 21 + Android SDK)
+```bash
+npm run android:sync
+cd android && ./gradlew assembleDebug
+```
+

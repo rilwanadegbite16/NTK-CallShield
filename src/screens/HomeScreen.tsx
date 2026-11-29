@@ -33,7 +33,6 @@ import {
 } from 'recharts';
 import { NtkCallShieldLogo } from '../components/NtkCallShieldLogo';
 import { InfoExplainChip, PremiumCard } from '../components/SafetyUi';
-import { ScamActivityHeatmap } from '../components/ScamActivityHeatmap';
 import {
   CallFilter,
   getReadinessScorePercent,
@@ -792,10 +791,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </PremiumCard>
       </div>
 
-      {/* ROW 3: Scam Activity Heatmap */}
-      <ScamActivityHeatmap variant="glass" />
-
-      {/* ROW 4: Interactive Beginner-Friendly Feature Directory */}
+      {/* ROW 3: Interactive Beginner-Friendly Feature Directory */}
       <PremiumCard variant="glass" className="p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
